@@ -37,11 +37,9 @@ platforms:
           string: passed
       fix:
         shell: |
-          if test "$(grep "pam_pwquality.so" /etc/pam.d/common-password | grep -E "retry=(1|2|3)" | wc -l)" -eq "0"; then
-            sed -i "1i password requisite pam_pwquality.so retry=3" /etc/pam.d/common-password
-          fi;
           sed -i "s/^enforcing.*//g" /etc/security/pwquality.conf;
-          echo "enforcing = 1" >> /etc/security/pwquality.conf
+          echo "enforcing = 1" >> /etc/security/pwquality.conf;
+          DEBIAN_FRONTEND=noninteractive pam-auth-update --enable pwquality
     '22.04':
       benchmarks:
       - name: disa_stig

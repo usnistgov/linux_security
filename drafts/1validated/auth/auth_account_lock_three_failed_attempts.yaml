@@ -38,8 +38,34 @@ platforms:
         result:
           string: passed
       fix:
-        shell: printf "%s\\n" "audit" "silent" "deny = 3" "fail_interval = 900" "unlock_time = 0" >> /etc/security/faillock.conf
-        additional_info: You must manually configure /etc/pam.d/common-auth to load faillock, if not doing that already.
+        shell: |
+          printf "%s\\n" "audit" "silent" "deny = 3" "fail_interval = 900" "unlock_time = 0" >> /etc/security/faillock.conf;
+          cat << 'EOF' > /usr/share/pam-configs/lscp_faillock
+          Name: LSCP Faillock
+          Default: yes
+          Conflicts: faillock
+          Priority: 0
+          Auth-Type: Primary
+          Auth:
+              [default=die]                   pam_faillock.so authfail
+          EOF
+
+          DEBIAN_FRONTEND=noninteractive pam-auth-update --enable lscp_faillock;
+
+          cat << 'EOF' > /usr/share/pam-configs/lscp_faillock_notify
+          Name: LSCP Faillock Notify
+          Default: yes
+          Conflicts: faillock_notify
+          Priority: 1025
+          Auth-Type: Primary
+          Auth:
+              requisite                       pam_faillock.so preauth
+          Account-Type: Primary
+          Account:
+              required                        pam_faillock.so
+          EOF
+
+          DEBIAN_FRONTEND=noninteractive pam-auth-update --enable lscp_faillock_notify
     '22.04':
       benchmarks:
       - name: disa_stig
