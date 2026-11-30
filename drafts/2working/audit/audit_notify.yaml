@@ -1,4 +1,4 @@
-id: audit_capacity_notify
+id: audit_notify
 title: Audit Notify Admin $ODV Storage
 discussion: |
   The system must immediately notify the system administrator (SA) and information system security officer (ISSO) when the audit record storage volume

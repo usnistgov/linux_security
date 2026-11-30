@@ -1,4 +1,4 @@
-id: audit_log_file_access_control
+id: audit_log_permissions
 title: Audit Log File Access Control
 discussion: |
   The system must be configured so that audit log files are not read or write-accessible by unauthorized users.

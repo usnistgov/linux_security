@@ -1,4 +1,4 @@
-id: audit_group_ownership_log_files
+id: audit_log_ownership_group
 title: Audit Group Ownership of Log Files
 discussion: |
   The system must permit only authorized groups ownership of the audit log files.

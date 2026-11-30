@@ -1,4 +1,4 @@
-id: audit_authorized_user_ownership_logs
+id: audit_log_ownership
 title: Authorized User Ownership of Audit Logs
 discussion: |
   The system must be configured to permit only authorized users ownership of the audit log files.

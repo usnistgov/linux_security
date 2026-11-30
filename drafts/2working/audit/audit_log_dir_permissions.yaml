@@ -1,4 +1,4 @@
-id: audit_log_dir_no_write
+id: audit_log_dir_permissions
 title: Audit Log Directory Write Access
 discussion: |
   The system must be configured so that the audit log directory is not write-accessible by unauthorized users. 

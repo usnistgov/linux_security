@@ -1,4 +1,4 @@
-id: audit_audit_tools_owned_by_root
+id: audit_tools_ownership
 title: Configure Audit Tools to be Owned by Root
 discussion: |
   The system must configure audit tools to be owned by root.

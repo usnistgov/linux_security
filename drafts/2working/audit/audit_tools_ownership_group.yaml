@@ -1,4 +1,4 @@
-id: audit_tools_group_owner_root
+id: audit_tools_ownership_group
 title: Group Ownership of Audit Tools
 discussion: |
   The system must configure the audit tools to be group owned by root.

@@ -1,8 +1,8 @@
-id: audit_ownership_of_config_files
-title: Authorized Ownership of Audit Configuration Files
+id: audit_config_permissions
+title: Audit Configuration Files Must Not Be Write-Accessible by Unauthorized Users
 discussion: |
-  The system must permit only authorized accounts to own the audit configuration files.
-
+  The system must be configured so that audit configuration files are not write-accessible by unauthorized users.
+  
   Without restricting who can select audited events, unauthorized users could block critical event logging, and misconfigured audits could overload logs and hinder incident investigation.
 references:
   nist:
@@ -20,18 +20,18 @@ references:
     - SRG-OS-000063-GPOS-00032
     disa_stig:
       ubuntu_22:
-      - UBTU-22-653070
+      - UBTU-22-653065
       ubuntu_24:
-      - UBTU-24-900050
+      - UBTU-24-900040
 platforms:
   ubuntu:
     enforcement_info:
       check:
-        shell: ls -l /etc/audit/audit.rules /etc/audit/auditd.conf /etc/audit/rules.d/* | awk '{print $3}' | grep -q -v "root"
+        shell: stat -L -c "%n %a" /etc/audit/audit.rules /etc/audit/auditd.conf /etc/audit/rules.d/* | perl -ane 'chomp; $mode = (oct($F[1]) & 0777); print "$F[0]\n" if ($mode & ~0640) != 0'
         result:
-          exit_code: 1
+          string: ""
       fix:
-        shell: chown -R root /etc/audit/audit.rules /etc/audit/auditd.conf /etc/audit/rules.d/*
+        shell: chmod -R 640 /etc/audit/audit.rules /etc/audit/auditd.conf /etc/audit/rules.d/*
     '22.04':
       benchmarks:
       - name: disa_stig

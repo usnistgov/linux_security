@@ -1,4 +1,4 @@
-id: audit_enable_at_startup
+id: audit_kernel_boot
 title: Audit Enable at Startup
 discussion: |
   The system must initiate session audits at system startup.

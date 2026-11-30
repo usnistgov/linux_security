@@ -1,4 +1,4 @@
-id: audit_ensure_tool_mode_0755
+id: audit_tool_permissions
 title: Ensure Audit Tools Have Correct Permissions
 discussion: |
   The system must configure audit tools with a mode of "0755" or less permissive.

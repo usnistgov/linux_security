@@ -1,4 +1,4 @@
-id: audit_config_file_group_ownership
+id: audit_config_ownership_group
 title: Authorized Group Ownership of Audit Configuration Files
 discussion: |
   The system must be configured to permit only authorized groups to own the audit configuration files.

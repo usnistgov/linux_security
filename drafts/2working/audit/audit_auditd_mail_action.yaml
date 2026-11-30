@@ -1,4 +1,4 @@
-id: audit_alert_on_audit_failure
+id: audit_auditd_mail_action
 title: Alert Audit Processing Failure
 discussion: |
   The system must alert the information system security officer (ISSO) and system administrator (SA) in the event of an audit processing failure.

@@ -1,4 +1,4 @@
-id: audit_offload_audit_logs_to_remote
+id: audit_audispd_plugins
 title: Audit Offload Audit Logs to Remote
 discussion: |
   The system must audit event multiplexor must be configured to offload audit logs onto a different system from the system being audited.
