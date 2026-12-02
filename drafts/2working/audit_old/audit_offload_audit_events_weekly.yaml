@@ -40,4 +40,4 @@ platforms:
         severity: low
 tags:
 - testing
-- manual
+- permanent
