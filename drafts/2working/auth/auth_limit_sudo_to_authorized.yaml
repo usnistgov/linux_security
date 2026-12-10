@@ -12,6 +12,13 @@ references:
       ubuntu_24:
       - CCE-XXXXX-X
     800-53r5:
+    - AC-6
+    - AC-6(1)
+    - AC-6(5)
+    - AC-6(10)
+    - AC-3
+    - CM-5
+    - CM-6
     - IA-11
     - SC-11
   disa:

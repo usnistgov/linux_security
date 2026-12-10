@@ -13,7 +13,6 @@ references:
       - CCE-XXXXX-X
     800-53r5:
     - AC-2(3)
-    - AC-2(3)
   disa:
     cci:
     - CCI-003627
