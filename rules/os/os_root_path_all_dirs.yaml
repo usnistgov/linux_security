@@ -1,0 +1,55 @@
+id: os_root_path_all_dirs
+title: Ensure that All Entries in The Path of Root Are Directories
+discussion: |
+  Locations in root's path that are not directories could cause unexpected behavior,
+  such as executing scripts from unintended locations. Ensuring that all locations in
+  root's path are directories helps maintain a secure environment for root.
+references:
+  nist:
+    cce:
+      '9':
+        - CCE-86472-8
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '9':
+      severity: medium
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix:
+        - N/A
+  ubuntu:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '2204':
+      severity: medium
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix:
+        - N/A
+    '2404':
+      severity: medium
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix:
+        - N/A
+tags:
+  - cis_lvl1
+  - cis_lvl2
+  - client
+  - server

@@ -1,0 +1,23 @@
+id: services_dovecot_disable_plaintext_auth
+title: Disable Plaintext Authentication
+discussion: |
+  Using plain text authentication to the mail server could allow an attacker
+  access to credentials by monitoring network traffic.
+references: {}
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '8':
+      severity: unknown
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix:
+        - N/A
+tags:
+  - N/A

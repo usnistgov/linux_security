@@ -1,0 +1,204 @@
+id: os_selinux_not_disabled
+title: Ensure SELinux is Not Disabled
+discussion: |
+  Running SELinux in disabled mode is strongly discouraged. It prevents enforcing the SELinux
+  controls without a system reboot. It also avoids labeling any persistent objects such as
+  files, making it difficult to enable SELinux in the future.
+references:
+  nist:
+    cce:
+      '10':
+        - CCE-90205-6
+      '8':
+        - CCE-86151-8
+      '9':
+        - CCE-86152-6
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '10':
+      severity: high
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        # Check current SELinux state in config file
+        selinux_current_state=""
+        if [ -f "/etc/selinux/config" ]; then
+            selinux_current_state=$(grep -oP '^\s*SELINUX=\K(enforcing|permissive|disabled)' /etc/selinux/config || true)
+        fi
+
+        # Only remediate if SELinux is disabled or not configured
+        # If already set to enforcing or permissive, it's compliant - preserve the current state
+        if [ "$selinux_current_state" != "enforcing" ] && [ "$selinux_current_state" != "permissive" ]; then
+            # SELinux is disabled or not configured, set to permissive as a conservative approach
+            if [ -e "/etc/selinux/config" ] ; then
+            LC_ALL=C sed -i "/^SELINUX=/Id" "/etc/selinux/config"
+        else
+            touch "/etc/selinux/config"
+            chmod 0644 "/etc/selinux/config"
+        fi
+        # make sure file has newline at the end
+        sed -i -e '$a\' "/etc/selinux/config"
+
+        cp "/etc/selinux/config" "/etc/selinux/config.bak"
+        # Insert at the end of the file
+        printf '%s\n' "SELINUX=permissive" >> "/etc/selinux/config"
+        # Clean up after ourselves.
+        rm "/etc/selinux/config.bak"
+            fixfiles onboot
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '8':
+      severity: high
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        # Check current SELinux state in config file
+        selinux_current_state=""
+        if [ -f "/etc/selinux/config" ]; then
+            selinux_current_state=$(grep -oP '^\s*SELINUX=\K(enforcing|permissive|disabled)' /etc/selinux/config || true)
+        fi
+
+        # Only remediate if SELinux is disabled or not configured
+        # If already set to enforcing or permissive, it's compliant - preserve the current state
+        if [ "$selinux_current_state" != "enforcing" ] && [ "$selinux_current_state" != "permissive" ]; then
+            # SELinux is disabled or not configured, set to permissive as a conservative approach
+            if [ -e "/etc/selinux/config" ] ; then
+            LC_ALL=C sed -i "/^SELINUX=/Id" "/etc/selinux/config"
+        else
+            touch "/etc/selinux/config"
+            chmod 0644 "/etc/selinux/config"
+        fi
+        # make sure file has newline at the end
+        sed -i -e '$a\' "/etc/selinux/config"
+
+        cp "/etc/selinux/config" "/etc/selinux/config.bak"
+        # Insert at the end of the file
+        printf '%s\n' "SELINUX=permissive" >> "/etc/selinux/config"
+        # Clean up after ourselves.
+        rm "/etc/selinux/config.bak"
+            fixfiles onboot
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '9':
+      severity: high
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        # Check current SELinux state in config file
+        selinux_current_state=""
+        if [ -f "/etc/selinux/config" ]; then
+            selinux_current_state=$(grep -oP '^\s*SELINUX=\K(enforcing|permissive|disabled)' /etc/selinux/config || true)
+        fi
+
+        # Only remediate if SELinux is disabled or not configured
+        # If already set to enforcing or permissive, it's compliant - preserve the current state
+        if [ "$selinux_current_state" != "enforcing" ] && [ "$selinux_current_state" != "permissive" ]; then
+            # SELinux is disabled or not configured, set to permissive as a conservative approach
+            if [ -e "/etc/selinux/config" ] ; then
+            LC_ALL=C sed -i "/^SELINUX=/Id" "/etc/selinux/config"
+        else
+            touch "/etc/selinux/config"
+            chmod 0644 "/etc/selinux/config"
+        fi
+        # make sure file has newline at the end
+        sed -i -e '$a\' "/etc/selinux/config"
+
+        cp "/etc/selinux/config" "/etc/selinux/config.bak"
+        # Insert at the end of the file
+        printf '%s\n' "SELINUX=permissive" >> "/etc/selinux/config"
+        # Clean up after ourselves.
+        rm "/etc/selinux/config.bak"
+            fixfiles onboot
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+  ubuntu:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '2004':
+      severity: high
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if dpkg-query --show --showformat='${db:Status-Status}' 'linux-base' 2>/dev/null | grep -q '^installed$'; then
+
+        if [ -e "/etc/selinux/config" ] ; then
+
+            LC_ALL=C sed -i "/^SELINUX=/Id" "/etc/selinux/config"
+        else
+            touch "/etc/selinux/config"
+        fi
+        # make sure file has newline at the end
+        sed -i -e '$a\' "/etc/selinux/config"
+
+        cp "/etc/selinux/config" "/etc/selinux/config.bak"
+        # Insert at the end of the file
+        printf '%s\n' "SELINUX=permissive" >> "/etc/selinux/config"
+        # Clean up after ourselves.
+        rm "/etc/selinux/config.bak"
+
+        fixfiles onboot
+        fixfiles -f relabel
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+tags:
+  - cis_lvl1
+  - cis_lvl2
+  - client
+  - server

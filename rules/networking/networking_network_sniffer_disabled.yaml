@@ -1,0 +1,120 @@
+id: networking_network_sniffer_disabled
+title: Ensure System is Not Acting as a Network Sniffer
+discussion: |
+  Network interfaces in promiscuous mode allow for the capture of all network traffic
+  visible to the system. If unauthorized individuals can access these applications, it
+  may allow them to collect information such as logon IDs, passwords, and key exchanges
+  between systems.
+
+
+  If the system is being used to perform a network troubleshooting function, the use of these
+  tools must be documented with the Information Systems Security Manager (ISSM) and restricted
+  to only authorized personnel.
+references:
+  disa:
+    cci:
+      - CCI-000366
+    srg:
+      - SRG-OS-000480-GPOS-00227
+    disa_stig:
+      '10':
+        - RHEL-10-800020
+      '8':
+        - RHEL-08-040330
+      '9':
+        - RHEL-09-251040
+  nist:
+    800-53r4:
+      - CM-6
+      - CM-7
+      - MA-3
+    cce:
+      '10':
+        - CCE-88985-7
+      '8':
+        - CCE-82283-3
+      '9':
+        - CCE-83996-9
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '10':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if ( [ ! -f /.dockerenv ] && [ ! -f /run/.containerenv ] ); then
+
+        for interface in $(ip -o link show | cut -d ":" -f 2); do
+            ip link set dev $interface multicast off promisc off
+        done
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '8':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if ( [ ! -f /.dockerenv ] && [ ! -f /run/.containerenv ] ); then
+
+        for interface in $(ip -o link show | cut -d ":" -f 2); do
+            ip link set dev $interface multicast off promisc off
+        done
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '9':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if ( [ ! -f /.dockerenv ] && [ ! -f /run/.containerenv ] ); then
+
+        for interface in $(ip -o link show | cut -d ":" -f 2); do
+            ip link set dev $interface multicast off promisc off
+        done
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+tags:
+  - 800-53r4_high
+  - 800-53r4_low
+  - 800-53r4_moderate
+  - client
+  - server

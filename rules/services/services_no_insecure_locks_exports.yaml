@@ -1,0 +1,23 @@
+id: services_no_insecure_locks_exports
+title: Ensure Insecure File Locking is Not Allowed
+discussion: |
+  Allowing insecure file locking could allow for sensitive data to be
+  viewed or edited by an unauthorized user.
+references: {}
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '8':
+      severity: medium
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix:
+        - N/A
+tags:
+  - N/A

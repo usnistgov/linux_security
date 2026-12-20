@@ -1,0 +1,242 @@
+id: os_ensure_logrotate_activated
+title: Ensure Logrotate Runs Periodically
+discussion: |
+  Log files that are not properly rotated run the risk of growing so large
+  that they fill up the /var/log partition. Valuable logging information could be lost
+  if the /var/log partition becomes full.
+references:
+  nist:
+    800-53r4:
+      - CM-6
+    cce:
+      '10':
+        - CCE-88779-4
+      '8':
+        - CCE-80794-1
+      '9':
+        - CCE-83993-6
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '10':
+      severity: medium
+      benchmarks:
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core && { rpm --quiet -q logrotate; }; then
+
+        LOGROTATE_CONF_FILE='/etc/logrotate.conf'
+
+
+
+
+        if ! rpm -q --quiet "crontabs" ; then
+            dnf install -y "crontabs"
+        fi
+        CRON_DAILY_LOGROTATE_FILE="/etc/cron.daily/logrotate"
+
+
+        # daily rotation is configured
+        grep -q "^daily$" $LOGROTATE_CONF_FILE|| sed -i '1i daily' "$LOGROTATE_CONF_FILE"
+
+        # remove any line configuring weekly, monthly or yearly rotation
+        sed -i '/^\s*\(weekly\|monthly\|yearly\).*$/d' $LOGROTATE_CONF_FILE
+
+
+        # configure cron.daily if not already
+        if ! grep -q "^[[:space:]]*/usr/sbin/logrotate[[:alnum:][:blank:][:punct:]]*$LOGROTATE_CONF_FILE$" $CRON_DAILY_LOGROTATE_FILE; then
+           echo '#!/bin/sh' > $CRON_DAILY_LOGROTATE_FILE
+           chmod 0755 "$CRON_DAILY_LOGROTATE_FILE"
+           echo "/usr/sbin/logrotate $LOGROTATE_CONF_FILE" >> $CRON_DAILY_LOGROTATE_FILE
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '8':
+      severity: medium
+      benchmarks:
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core && { rpm --quiet -q logrotate; }; then
+
+        LOGROTATE_CONF_FILE='/etc/logrotate.conf'
+
+
+
+
+        if ! rpm -q --quiet "crontabs" ; then
+            yum install -y "crontabs"
+        fi
+        CRON_DAILY_LOGROTATE_FILE="/etc/cron.daily/logrotate"
+
+
+        # daily rotation is configured
+        grep -q "^daily$" $LOGROTATE_CONF_FILE|| sed -i '1i daily' "$LOGROTATE_CONF_FILE"
+
+        # remove any line configuring weekly, monthly or yearly rotation
+        sed -i '/^\s*\(weekly\|monthly\|yearly\).*$/d' $LOGROTATE_CONF_FILE
+
+
+        # configure cron.daily if not already
+        if ! grep -q "^[[:space:]]*/usr/sbin/logrotate[[:alnum:][:blank:][:punct:]]*$LOGROTATE_CONF_FILE$" $CRON_DAILY_LOGROTATE_FILE; then
+           echo '#!/bin/sh' > $CRON_DAILY_LOGROTATE_FILE
+           chmod 0755 "$CRON_DAILY_LOGROTATE_FILE"
+           echo "/usr/sbin/logrotate $LOGROTATE_CONF_FILE" >> $CRON_DAILY_LOGROTATE_FILE
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '9':
+      severity: medium
+      benchmarks:
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core && { rpm --quiet -q logrotate; }; then
+
+        LOGROTATE_CONF_FILE='/etc/logrotate.conf'
+
+
+
+
+        if ! rpm -q --quiet "crontabs" ; then
+            dnf install -y "crontabs"
+        fi
+        CRON_DAILY_LOGROTATE_FILE="/etc/cron.daily/logrotate"
+
+
+        # daily rotation is configured
+        grep -q "^daily$" $LOGROTATE_CONF_FILE|| sed -i '1i daily' "$LOGROTATE_CONF_FILE"
+
+        # remove any line configuring weekly, monthly or yearly rotation
+        sed -i '/^\s*\(weekly\|monthly\|yearly\).*$/d' $LOGROTATE_CONF_FILE
+
+
+        # configure cron.daily if not already
+        if ! grep -q "^[[:space:]]*/usr/sbin/logrotate[[:alnum:][:blank:][:punct:]]*$LOGROTATE_CONF_FILE$" $CRON_DAILY_LOGROTATE_FILE; then
+           echo '#!/bin/sh' > $CRON_DAILY_LOGROTATE_FILE
+           chmod 0755 "$CRON_DAILY_LOGROTATE_FILE"
+           echo "/usr/sbin/logrotate $LOGROTATE_CONF_FILE" >> $CRON_DAILY_LOGROTATE_FILE
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+  ubuntu:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '2004':
+      severity: medium
+      benchmarks:
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if dpkg-query --show --showformat='${db:Status-Status}' 'linux-base' 2>/dev/null | grep -q '^installed$' && { dpkg-query --show --showformat='${db:Status-Status}' 'logrotate' 2>/dev/null | grep -q '^installed$'; }; then
+
+        LOGROTATE_CONF_FILE="/etc/logrotate.conf"
+
+        DEBIAN_FRONTEND=noninteractive apt-get install -y "crontabs"
+        CRON_DAILY_LOGROTATE_FILE="/etc/cron.daily/logrotate"
+
+
+        # daily rotation is configured
+        grep -q "^daily$" $LOGROTATE_CONF_FILE|| echo "daily" >> $LOGROTATE_CONF_FILE
+
+        # remove any line configuring weekly, monthly or yearly rotation
+        sed -i '/^\s*\(weekly\|monthly\|yearly\).*$/d' $LOGROTATE_CONF_FILE
+
+
+        # configure cron.daily if not already
+        if ! grep -q "^[[:space:]]*/usr/sbin/logrotate[[:alnum:][:blank:][:punct:]]*$LOGROTATE_CONF_FILE$" $CRON_DAILY_LOGROTATE_FILE; then
+           echo '#!/bin/sh' > $CRON_DAILY_LOGROTATE_FILE
+           echo "/usr/sbin/logrotate $LOGROTATE_CONF_FILE" >> $CRON_DAILY_LOGROTATE_FILE
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '2204':
+      severity: medium
+      benchmarks:
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if dpkg-query --show --showformat='${db:Status-Status}' 'linux-base' 2>/dev/null | grep -q '^installed$' && { dpkg-query --show --showformat='${db:Status-Status}' 'logrotate' 2>/dev/null | grep -q '^installed$'; }; then
+
+        LOGROTATE_CONF_FILE='/etc/logrotate.conf'
+
+
+
+
+        DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=60 install -y "crontabs"
+        CRON_DAILY_LOGROTATE_FILE="/etc/cron.daily/logrotate"
+
+
+        # daily rotation is configured
+        grep -q "^daily$" $LOGROTATE_CONF_FILE|| sed -i '1i daily' "$LOGROTATE_CONF_FILE"
+
+        # remove any line configuring weekly, monthly or yearly rotation
+        sed -i '/^\s*\(weekly\|monthly\|yearly\).*$/d' $LOGROTATE_CONF_FILE
+
+
+        # configure cron.daily if not already
+        if ! grep -q "^[[:space:]]*/usr/sbin/logrotate[[:alnum:][:blank:][:punct:]]*$LOGROTATE_CONF_FILE$" $CRON_DAILY_LOGROTATE_FILE; then
+           echo '#!/bin/sh' > $CRON_DAILY_LOGROTATE_FILE
+           chmod 0755 "$CRON_DAILY_LOGROTATE_FILE"
+           echo "/usr/sbin/logrotate $LOGROTATE_CONF_FILE" >> $CRON_DAILY_LOGROTATE_FILE
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+tags:
+  - 800-53r4_high
+  - 800-53r4_low
+  - 800-53r4_moderate

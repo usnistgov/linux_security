@@ -1,0 +1,219 @@
+id: os_require_singleuser_auth
+title: Require Authentication for Single User Mode
+discussion: |
+  This prevents attackers with physical access from trivially bypassing security
+  on the machine and gaining root access. Such accesses are further prevented
+  by configuring the bootloader password.
+references:
+  disa:
+    cci:
+      - CCI-000213
+    srg:
+      - SRG-OS-000080-GPOS-00048
+    disa_stig:
+      '10':
+        - RHEL-10-701260
+      '8':
+        - RHEL-08-010151
+      '9':
+        - RHEL-09-611200
+  nist:
+    800-53r4:
+      - AC-3
+      - CM-6
+      - IA-2
+    cce:
+      '10':
+        - CCE-90014-2
+      '8':
+        - CCE-80855-0
+      '9':
+        - CCE-83594-2
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '10':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        found=false
+
+        # set value in all files if they contain section or key
+        for f in $(echo -n "/etc/systemd/system/rescue.service.d/10-oscap.conf /etc/systemd/system/rescue.service.d/*.conf"); do
+            if [ ! -e "$f" ]; then
+                continue
+            fi
+
+            # find key in section and change value
+            if grep -qzosP "(?m)^[[:space:]]*\[Service\]([^\n\[]*\n+)+?[[:space:]]*ExecStart" "$f"; then
+                if ! grep -qzosP "(?m)^[[:space:]]*ExecStart[[:space:]]*=[[:space:]]*\nExecStart=-/usr/lib/systemd/systemd-sulogin-shell rescue"'[[:space:]]*$' "$f"; then
+
+                    sed -i "/^[[:space:]]*ExecStart/s/\([[:blank:]]*=[[:blank:]]*\).*/\1\nExecStart=-\/usr\/lib\/systemd\/systemd-sulogin-shell rescue/" "$f"
+
+                fi
+
+                found=true
+
+            # find section and add key = value to it
+            elif grep -qs "^[[:space:]]*\[Service\]" "$f"; then
+
+                    sed -i "/^[[:space:]]*\[Service\]/a ExecStart=\nExecStart=-\/usr\/lib\/systemd\/systemd-sulogin-shell rescue" "$f"
+
+                    found=true
+            fi
+
+
+        done
+
+        # if section not in any file, append section with key = value to FIRST file in files parameter
+        if ! $found ; then
+            file=$(echo "/etc/systemd/system/rescue.service.d/10-oscap.conf /etc/systemd/system/rescue.service.d/*.conf" | cut -f1 -d ' ')
+            mkdir -p "$(dirname "$file")"
+            chmod 0755 "$(dirname "$file")"
+
+            echo -e "[Service]\nExecStart=\nExecStart=-/usr/lib/systemd/systemd-sulogin-shell rescue" >> "$file"
+
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '8':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        found=false
+
+        # set value in all files if they contain section or key
+        for f in $(echo -n "/etc/systemd/system/rescue.service.d/10-oscap.conf /etc/systemd/system/rescue.service.d/*.conf"); do
+            if [ ! -e "$f" ]; then
+                continue
+            fi
+
+            # find key in section and change value
+            if grep -qzosP "(?m)^[[:space:]]*\[Service\]([^\n\[]*\n+)+?[[:space:]]*ExecStart" "$f"; then
+                if ! grep -qzosP "(?m)^[[:space:]]*ExecStart[[:space:]]*=[[:space:]]*\nExecStart=-/usr/lib/systemd/systemd-sulogin-shell rescue"'[[:space:]]*$' "$f"; then
+
+                    sed -i "/^[[:space:]]*ExecStart/s/\([[:blank:]]*=[[:blank:]]*\).*/\1\nExecStart=-\/usr\/lib\/systemd\/systemd-sulogin-shell rescue/" "$f"
+
+                fi
+
+                found=true
+
+            # find section and add key = value to it
+            elif grep -qs "^[[:space:]]*\[Service\]" "$f"; then
+
+                    sed -i "/^[[:space:]]*\[Service\]/a ExecStart=\nExecStart=-\/usr\/lib\/systemd\/systemd-sulogin-shell rescue" "$f"
+
+                    found=true
+            fi
+
+
+        done
+
+        # if section not in any file, append section with key = value to FIRST file in files parameter
+        if ! $found ; then
+            file=$(echo "/etc/systemd/system/rescue.service.d/10-oscap.conf /etc/systemd/system/rescue.service.d/*.conf" | cut -f1 -d ' ')
+            mkdir -p "$(dirname "$file")"
+            chmod 0755 "$(dirname "$file")"
+
+            echo -e "[Service]\nExecStart=\nExecStart=-/usr/lib/systemd/systemd-sulogin-shell rescue" >> "$file"
+
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '9':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        found=false
+
+        # set value in all files if they contain section or key
+        for f in $(echo -n "/etc/systemd/system/rescue.service.d/10-oscap.conf /etc/systemd/system/rescue.service.d/*.conf"); do
+            if [ ! -e "$f" ]; then
+                continue
+            fi
+
+            # find key in section and change value
+            if grep -qzosP "(?m)^[[:space:]]*\[Service\]([^\n\[]*\n+)+?[[:space:]]*ExecStart" "$f"; then
+                if ! grep -qzosP "(?m)^[[:space:]]*ExecStart[[:space:]]*=[[:space:]]*\nExecStart=-/usr/lib/systemd/systemd-sulogin-shell rescue"'[[:space:]]*$' "$f"; then
+
+                    sed -i "/^[[:space:]]*ExecStart/s/\([[:blank:]]*=[[:blank:]]*\).*/\1\nExecStart=-\/usr\/lib\/systemd\/systemd-sulogin-shell rescue/" "$f"
+
+                fi
+
+                found=true
+
+            # find section and add key = value to it
+            elif grep -qs "^[[:space:]]*\[Service\]" "$f"; then
+
+                    sed -i "/^[[:space:]]*\[Service\]/a ExecStart=\nExecStart=-\/usr\/lib\/systemd\/systemd-sulogin-shell rescue" "$f"
+
+                    found=true
+            fi
+
+
+        done
+
+        # if section not in any file, append section with key = value to FIRST file in files parameter
+        if ! $found ; then
+            file=$(echo "/etc/systemd/system/rescue.service.d/10-oscap.conf /etc/systemd/system/rescue.service.d/*.conf" | cut -f1 -d ' ')
+            mkdir -p "$(dirname "$file")"
+            chmod 0755 "$(dirname "$file")"
+
+            echo -e "[Service]\nExecStart=\nExecStart=-/usr/lib/systemd/systemd-sulogin-shell rescue" >> "$file"
+
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+tags:
+  - 800-53r4_high
+  - 800-53r4_low
+  - 800-53r4_moderate
+  - client
+  - server

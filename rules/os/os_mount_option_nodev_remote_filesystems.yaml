@@ -1,0 +1,181 @@
+id: os_mount_option_nodev_remote_filesystems
+title: Mount Remote Filesystems with nodev
+discussion: |
+  Legitimate device files should only exist in the /dev directory. NFS mounts
+  should not present device files to users.
+references:
+  disa:
+    cci:
+      - CCI-000366
+    srg:
+      - SRG-OS-000480-GPOS-00227
+    disa_stig:
+      '10':
+        - RHEL-10-700100
+      '8':
+        - RHEL-08-010640
+      '9':
+        - RHEL-09-231065
+  nist:
+    800-53r4:
+      - CM-6
+      - MP-2
+    cce:
+      '10':
+        - CCE-88013-8
+      '8':
+        - CCE-84052-0
+      '9':
+        - CCE-90838-4
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '10':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        vfstype_points=()
+        readarray -t vfstype_points < <(grep -E "[[:space:]]nfs[4]?[[:space:]]" /etc/fstab | awk '{print $2}')
+
+        for vfstype_point in "${vfstype_points[@]}"
+        do
+            mount_point_match_regexp="$(printf "^[[:space:]]*[^#].*[[:space:]]%s[[:space:]]" ${vfstype_point//\\/\\\\})"
+
+            # If the mount point is not in /etc/fstab, get previous mount options from /etc/mtab
+            if ! grep -q "$mount_point_match_regexp" /etc/fstab; then
+                # runtime opts without some automatic kernel/userspace-added defaults
+                previous_mount_opts=$(grep "$mount_point_match_regexp" /etc/mtab | head -1 |  awk '{print $4}' \
+                            | sed -E "s/(rw|defaults|seclabel|nodev)(,|$)//g;s/,$//")
+                [ "$previous_mount_opts" ] && previous_mount_opts+=","
+                # In iso9660 filesystems mtab could describe a "blocksize" value, this should be reflected in
+                # fstab as "block".  The next variable is to satisfy shellcheck SC2050.
+                fs_type="nfs4"
+                if [  "$fs_type" == "iso9660" ] ; then
+                    previous_mount_opts=$(sed 's/blocksize=/block=/' <<< "$previous_mount_opts")
+                fi
+                echo " ${vfstype_point//\\/\\\\} nfs4 defaults,${previous_mount_opts}nodev 0 0" >> /etc/fstab
+            # If the mount_opt option is not already in the mount point's /etc/fstab entry, add it
+            elif ! grep "$mount_point_match_regexp" /etc/fstab | grep -q "nodev"; then
+                previous_mount_opts=$(grep "$mount_point_match_regexp" /etc/fstab | awk '{print $4}')
+                sed -i "s|\(${mount_point_match_regexp}.*${previous_mount_opts}\)|\1,nodev|" /etc/fstab
+            fi
+        done
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '8':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        vfstype_points=()
+        readarray -t vfstype_points < <(grep -E "[[:space:]]nfs[4]?[[:space:]]" /etc/fstab | awk '{print $2}')
+
+        for vfstype_point in "${vfstype_points[@]}"
+        do
+            mount_point_match_regexp="$(printf "^[[:space:]]*[^#].*[[:space:]]%s[[:space:]]" ${vfstype_point//\\/\\\\})"
+
+            # If the mount point is not in /etc/fstab, get previous mount options from /etc/mtab
+            if ! grep -q "$mount_point_match_regexp" /etc/fstab; then
+                # runtime opts without some automatic kernel/userspace-added defaults
+                previous_mount_opts=$(grep "$mount_point_match_regexp" /etc/mtab | head -1 |  awk '{print $4}' \
+                            | sed -E "s/(rw|defaults|seclabel|nodev)(,|$)//g;s/,$//")
+                [ "$previous_mount_opts" ] && previous_mount_opts+=","
+                # In iso9660 filesystems mtab could describe a "blocksize" value, this should be reflected in
+                # fstab as "block".  The next variable is to satisfy shellcheck SC2050.
+                fs_type="nfs4"
+                if [  "$fs_type" == "iso9660" ] ; then
+                    previous_mount_opts=$(sed 's/blocksize=/block=/' <<< "$previous_mount_opts")
+                fi
+                echo " ${vfstype_point//\\/\\\\} nfs4 defaults,${previous_mount_opts}nodev 0 0" >> /etc/fstab
+            # If the mount_opt option is not already in the mount point's /etc/fstab entry, add it
+            elif ! grep "$mount_point_match_regexp" /etc/fstab | grep -q "nodev"; then
+                previous_mount_opts=$(grep "$mount_point_match_regexp" /etc/fstab | awk '{print $4}')
+                sed -i "s|\(${mount_point_match_regexp}.*${previous_mount_opts}\)|\1,nodev|" /etc/fstab
+            fi
+        done
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '9':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        vfstype_points=()
+        readarray -t vfstype_points < <(grep -E "[[:space:]]nfs[4]?[[:space:]]" /etc/fstab | awk '{print $2}')
+
+        for vfstype_point in "${vfstype_points[@]}"
+        do
+            mount_point_match_regexp="$(printf "^[[:space:]]*[^#].*[[:space:]]%s[[:space:]]" ${vfstype_point//\\/\\\\})"
+
+            # If the mount point is not in /etc/fstab, get previous mount options from /etc/mtab
+            if ! grep -q "$mount_point_match_regexp" /etc/fstab; then
+                # runtime opts without some automatic kernel/userspace-added defaults
+                previous_mount_opts=$(grep "$mount_point_match_regexp" /etc/mtab | head -1 |  awk '{print $4}' \
+                            | sed -E "s/(rw|defaults|seclabel|nodev)(,|$)//g;s/,$//")
+                [ "$previous_mount_opts" ] && previous_mount_opts+=","
+                # In iso9660 filesystems mtab could describe a "blocksize" value, this should be reflected in
+                # fstab as "block".  The next variable is to satisfy shellcheck SC2050.
+                fs_type="nfs4"
+                if [  "$fs_type" == "iso9660" ] ; then
+                    previous_mount_opts=$(sed 's/blocksize=/block=/' <<< "$previous_mount_opts")
+                fi
+                echo " ${vfstype_point//\\/\\\\} nfs4 defaults,${previous_mount_opts}nodev 0 0" >> /etc/fstab
+            # If the mount_opt option is not already in the mount point's /etc/fstab entry, add it
+            elif ! grep "$mount_point_match_regexp" /etc/fstab | grep -q "nodev"; then
+                previous_mount_opts=$(grep "$mount_point_match_regexp" /etc/fstab | awk '{print $4}')
+                sed -i "s|\(${mount_point_match_regexp}.*${previous_mount_opts}\)|\1,nodev|" /etc/fstab
+            fi
+        done
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+tags:
+  - 800-53r4_high
+  - 800-53r4_low
+  - 800-53r4_moderate
+  - client
+  - server

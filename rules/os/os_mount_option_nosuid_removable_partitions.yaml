@@ -1,0 +1,140 @@
+id: os_mount_option_nosuid_removable_partitions
+title: Add nosuid Option to Removable Media Partitions
+discussion: |
+  The presence of SUID and SGID executables should be tightly controlled. Allowing
+  users to introduce SUID or SGID binaries from partitions mounted off of
+  removable media would allow them to introduce their own highly-privileged programs.
+references:
+  disa:
+    cci:
+      - CCI-000366
+    srg:
+      - SRG-OS-000480-GPOS-00227
+    disa_stig:
+      '8':
+        - RHEL-08-010620
+      '9':
+        - RHEL-09-231090
+  nist:
+    800-53r4:
+      - AC-6
+      - CM-6
+      - CM-7
+      - MP-7
+    cce:
+      '10':
+        - CCE-88078-1
+      '8':
+        - CCE-82744-4
+      '9':
+        - CCE-83874-8
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '10':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if ( ! ( { rpm --quiet -q kernel-core ;} && { rpm --quiet -q bootc ;} && { ! rpm --quiet -q openshift-kubelet ;} && ([ -f /run/ostree-booted ] || [ -L /ostree ]) ) && ! ( [ -f /.dockerenv ] || [ -f /run/.containerenv ] ) ); then
+
+        var_removable_partition='/dev/cdrom'
+
+
+        device_regex="^\s*$var_removable_partition\s\+"
+        mount_option="nosuid"
+
+        if grep -q $device_regex /etc/fstab ; then
+            previous_opts=$(grep $device_regex /etc/fstab | awk '{print $4}')
+            sed -i "s|\($device_regex.*$previous_opts\)|\1,$mount_option|" /etc/fstab
+        else
+            echo "Not remediating, because there is no record of $var_removable_partition in /etc/fstab" >&2
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '8':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if ( ! ( { rpm --quiet -q kernel-core ;} && { rpm --quiet -q bootc ;} && { ! rpm --quiet -q openshift-kubelet ;} && ([ -f /run/ostree-booted ] || [ -L /ostree ]) ) && ! ( [ -f /.dockerenv ] || [ -f /run/.containerenv ] ) ); then
+
+        var_removable_partition='/dev/cdrom'
+
+
+        device_regex="^\s*$var_removable_partition\s\+"
+        mount_option="nosuid"
+
+        if grep -q $device_regex /etc/fstab ; then
+            previous_opts=$(grep $device_regex /etc/fstab | awk '{print $4}')
+            sed -i "s|\($device_regex.*$previous_opts\)|\1,$mount_option|" /etc/fstab
+        else
+            echo "Not remediating, because there is no record of $var_removable_partition in /etc/fstab" >&2
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '9':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if ( ! ( { rpm --quiet -q kernel-core ;} && { rpm --quiet -q bootc ;} && { ! rpm --quiet -q openshift-kubelet ;} && ([ -f /run/ostree-booted ] || [ -L /ostree ]) ) && ! ( [ -f /.dockerenv ] || [ -f /run/.containerenv ] ) ); then
+
+        var_removable_partition='/dev/cdrom'
+
+
+        device_regex="^\s*$var_removable_partition\s\+"
+        mount_option="nosuid"
+
+        if grep -q $device_regex /etc/fstab ; then
+            previous_opts=$(grep $device_regex /etc/fstab | awk '{print $4}')
+            sed -i "s|\($device_regex.*$previous_opts\)|\1,$mount_option|" /etc/fstab
+        else
+            echo "Not remediating, because there is no record of $var_removable_partition in /etc/fstab" >&2
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+tags:
+  - 800-53r4_high
+  - 800-53r4_low
+  - 800-53r4_moderate
+  - client
+  - server

@@ -1,0 +1,61 @@
+id: os_security_patches_up_to_date
+title: Ensure Software Patches Installed
+discussion: |
+  Installing software updates is a fundamental mitigation against
+  the exploitation of publicly-known vulnerabilities. If the most
+  recent security patches and updates are not installed, unauthorized
+  users may take advantage of weaknesses in the unpatched software. The
+  lack of prompt attention to patching could result in a system compromise.
+references:
+  disa:
+    cci:
+      - CCI-000366
+    srg:
+      - SRG-OS-000480-GPOS-00227
+    disa_stig:
+      '8':
+        - RHEL-08-010010
+      '9':
+        - RHEL-09-211015
+  nist:
+    800-53r4:
+      - CM-6
+      - SI-2
+    cce:
+      '8':
+        - CCE-80865-9
+      '9':
+        - CCE-84185-8
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '8':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix:
+        - N/A
+    '9':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix:
+        - N/A
+tags:
+  - 800-53r4_high
+  - 800-53r4_low
+  - 800-53r4_moderate
+  - client
+  - server

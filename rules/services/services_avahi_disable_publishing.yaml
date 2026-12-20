@@ -1,0 +1,54 @@
+id: services_avahi_disable_publishing
+title: Disable Avahi Publishing
+discussion: This helps ensure that no record will be published by Avahi.
+references:
+  nist:
+    800-53r4:
+      - CM-6
+      - CM-7
+    cce:
+      '8':
+        - CCE-82372-4
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '8':
+      severity: low
+      benchmarks:
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix:
+        - N/A
+    '9':
+      severity: low
+      benchmarks:
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix:
+        - N/A
+  ubuntu:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '2004':
+      severity: low
+      benchmarks:
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix:
+        - N/A
+tags:
+  - 800-53r4_high
+  - 800-53r4_low
+  - 800-53r4_moderate

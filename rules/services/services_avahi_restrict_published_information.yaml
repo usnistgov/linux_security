@@ -1,0 +1,35 @@
+id: services_avahi_restrict_published_information
+title: Restrict Information Published by Avahi
+discussion: |
+  These options prevent publishing attempts from succeeding,
+  and can be applied even if publishing is disabled entirely via
+  disable-publishing. Alternatively, these can be used to restrict
+  the types of published information in the event that some information
+  must be published.
+references:
+  nist:
+    800-53r4:
+      - CM-6
+      - CM-7
+    cce:
+      '8':
+        - CCE-82375-7
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '8':
+      severity: low
+      benchmarks:
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix:
+        - N/A
+tags:
+  - 800-53r4_high
+  - 800-53r4_low
+  - 800-53r4_moderate

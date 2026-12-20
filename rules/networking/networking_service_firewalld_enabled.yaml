@@ -1,0 +1,133 @@
+id: networking_service_firewalld_enabled
+title: Verify firewalld Enabled
+discussion: |
+  Access control methods provide the ability to enhance system security posture
+  by restricting services and known good IP addresses and address ranges. This
+  prevents connections from unknown hosts and protocols.
+references:
+  disa:
+    cci:
+      - CCI-000366
+      - CCI-000382
+      - CCI-002314
+    srg:
+      - SRG-OS-000096-GPOS-00050
+      - SRG-OS-000297-GPOS-00115
+      - SRG-OS-000480-GPOS-00227
+      - SRG-OS-000480-GPOS-00231
+      - SRG-OS-000480-GPOS-00232
+    disa_stig:
+      '10':
+        - RHEL-10-200531
+      '8':
+        - RHEL-08-040101
+      '9':
+        - RHEL-09-251015
+  nist:
+    800-53r4:
+      - AC-4
+      - CA-3
+      - CM-6
+      - CM-7
+      - SC-7
+    cce:
+      '10':
+        - CCE-88110-2
+      '8':
+        - CCE-80877-4
+      '9':
+        - CCE-90833-5
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '10':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core && { rpm --quiet -q firewalld; }; then
+
+        SYSTEMCTL_EXEC='/usr/bin/systemctl'
+        "$SYSTEMCTL_EXEC" unmask 'firewalld.service'
+        if [[ $("$SYSTEMCTL_EXEC" is-system-running) != "offline" ]]; then
+          "$SYSTEMCTL_EXEC" start 'firewalld.service'
+        fi
+        "$SYSTEMCTL_EXEC" enable 'firewalld.service'
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '8':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core && { rpm --quiet -q firewalld; }; then
+
+        SYSTEMCTL_EXEC='/usr/bin/systemctl'
+        "$SYSTEMCTL_EXEC" unmask 'firewalld.service'
+        if [[ $("$SYSTEMCTL_EXEC" is-system-running) != "offline" ]]; then
+          "$SYSTEMCTL_EXEC" start 'firewalld.service'
+        fi
+        "$SYSTEMCTL_EXEC" enable 'firewalld.service'
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '9':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core && { rpm --quiet -q firewalld; }; then
+
+        SYSTEMCTL_EXEC='/usr/bin/systemctl'
+        "$SYSTEMCTL_EXEC" unmask 'firewalld.service'
+        if [[ $("$SYSTEMCTL_EXEC" is-system-running) != "offline" ]]; then
+          "$SYSTEMCTL_EXEC" start 'firewalld.service'
+        fi
+        "$SYSTEMCTL_EXEC" enable 'firewalld.service'
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+tags:
+  - 800-53r4_high
+  - 800-53r4_low
+  - 800-53r4_moderate
+  - cis_lvl1
+  - cis_lvl2
+  - client
+  - server

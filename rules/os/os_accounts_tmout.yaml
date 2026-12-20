@@ -1,0 +1,325 @@
+id: os_accounts_tmout
+title: Set Interactive Session Timeout
+discussion: |
+  Terminating an idle session within a short time period reduces
+  the window of opportunity for unauthorized personnel to take control of a
+  management session enabled on the console or console port that has been
+  left unattended.
+references:
+  disa:
+    cci:
+      - CCI-000057
+      - CCI-001133
+    srg:
+      - SRG-OS-000029-GPOS-00010
+      - SRG-OS-000163-GPOS-00072
+    disa_stig:
+      '10':
+        - RHEL-10-700920
+      '8':
+        - RHEL-08-020360
+      '9':
+        - RHEL-09-412035
+      '2004':
+        - UBTU-20-010013
+      '2204':
+        - UBTU-22-412030
+      '2404':
+        - UBTU-24-200060
+  nist:
+    800-53r4:
+      - AC-2
+      - AC-12
+      - CM-6
+      - SC-10
+    cce:
+      '10':
+        - CCE-88163-1
+      '8':
+        - CCE-80673-7
+      '9':
+        - CCE-83633-8
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '10':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        var_accounts_tmout='900'
+
+
+        # if 0, no occurrence of tmout found, if 1, occurrence found
+        tmout_found=0
+
+
+        for f in /etc/profile /etc/profile.d/*.sh; do
+
+            if grep --silent '^[^#].*TMOUT' $f; then
+                sed -i -E "s/^(.*)TMOUT\s*=\s*(\w|\$)*(.*)$/typeset -xr TMOUT=$var_accounts_tmout\3/g" $f
+                tmout_found=1
+            fi
+        done
+
+        if [ $tmout_found -eq 0 ]; then
+                echo -e "\n# Set TMOUT to $var_accounts_tmout per security requirements" >> /etc/profile.d/tmout.sh
+                echo "typeset -xr TMOUT=$var_accounts_tmout" >> /etc/profile.d/tmout.sh
+                chmod 0644 /etc/profile.d/tmout.sh
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '8':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        var_accounts_tmout='900'
+
+
+        # if 0, no occurrence of tmout found, if 1, occurrence found
+        tmout_found=0
+
+
+        for f in /etc/profile /etc/profile.d/*.sh; do
+
+            if grep --silent '^[^#].*TMOUT' $f; then
+                sed -i -E "s/^(.*)TMOUT\s*=\s*(\w|\$)*(.*)$/typeset -xr TMOUT=$var_accounts_tmout\3/g" $f
+                tmout_found=1
+            fi
+        done
+
+        if [ $tmout_found -eq 0 ]; then
+                echo -e "\n# Set TMOUT to $var_accounts_tmout per security requirements" >> /etc/profile.d/tmout.sh
+                echo "typeset -xr TMOUT=$var_accounts_tmout" >> /etc/profile.d/tmout.sh
+                chmod 0644 /etc/profile.d/tmout.sh
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '9':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        var_accounts_tmout='900'
+
+
+        # if 0, no occurrence of tmout found, if 1, occurrence found
+        tmout_found=0
+
+
+        for f in /etc/profile /etc/profile.d/*.sh; do
+
+            if grep --silent '^[^#].*TMOUT' $f; then
+                sed -i -E "s/^(.*)TMOUT\s*=\s*(\w|\$)*(.*)$/typeset -xr TMOUT=$var_accounts_tmout\3/g" $f
+                tmout_found=1
+            fi
+        done
+
+        if [ $tmout_found -eq 0 ]; then
+                echo -e "\n# Set TMOUT to $var_accounts_tmout per security requirements" >> /etc/profile.d/tmout.sh
+                echo "typeset -xr TMOUT=$var_accounts_tmout" >> /etc/profile.d/tmout.sh
+                chmod 0644 /etc/profile.d/tmout.sh
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+  ubuntu:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '2004':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if dpkg-query --show --showformat='${db:Status-Status}' 'linux-base' 2>/dev/null | grep -q '^installed$'; then
+
+        var_accounts_tmout='900'
+
+
+        # if 0, no occurence of tmout found, if 1, occurence found
+        tmout_found=0
+
+        for f in /etc/bash.bashrc /etc/profile /etc/profile.d/*.sh; do
+            if grep --silent '^\s*TMOUT' $f; then
+                sed -i -E "s/^(\s*)TMOUT\s*=\s*(\w|\$)*(.*)$/\1TMOUT=$var_accounts_tmout\3/g" $f
+                tmout_found=1
+                if ! grep --silent '^\s*readonly TMOUT' $f ; then
+                    echo "readonly TMOUT" >> $f
+                fi
+                if ! grep --silent '^\s*export TMOUT' $f ; then
+                    echo "export TMOUT" >> $f
+                fi
+            fi
+        done
+
+        if [ $tmout_found -eq 0 ]; then
+                echo -e "\n# Set TMOUT to $var_accounts_tmout per security requirements" >> /etc/profile.d/tmout.sh
+                echo "TMOUT=$var_accounts_tmout" >> /etc/profile.d/tmout.sh
+                echo "readonly TMOUT" >> /etc/profile.d/tmout.sh
+                echo "export TMOUT" >> /etc/profile.d/tmout.sh
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '2204':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if dpkg-query --show --showformat='${db:Status-Status}' 'linux-base' 2>/dev/null | grep -q '^installed$'; then
+
+        var_accounts_tmout='900'
+
+
+        # if 0, no occurrence of tmout found, if 1, occurrence found
+        tmout_found=0
+
+        for f in /etc/bash.bashrc /etc/profile /etc/profile.d/*.sh; do
+            if grep --silent '^\s*TMOUT' $f; then
+                sed -i -E "s/^(\s*)TMOUT\s*=\s*(\w|\$)*(.*)$/\1TMOUT=$var_accounts_tmout\3/g" $f
+                tmout_found=1
+                if ! grep --silent '^\s*readonly TMOUT' $f ; then
+                    echo "readonly TMOUT" >> $f
+                fi
+                if ! grep --silent '^\s*export TMOUT' $f ; then
+                    echo "export TMOUT" >> $f
+                fi
+            fi
+        done
+
+        OLD_UMASK=$(umask)
+        umask u=rw,go=r
+        if [ $tmout_found -eq 0 ]; then
+                echo -e "\n# Set TMOUT to $var_accounts_tmout per security requirements" >> /etc/profile.d/tmout.sh
+                echo "TMOUT=$var_accounts_tmout" >> /etc/profile.d/tmout.sh
+                echo "readonly TMOUT" >> /etc/profile.d/tmout.sh
+                echo "export TMOUT" >> /etc/profile.d/tmout.sh
+        fi
+        umask $OLD_UMASK
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '2404':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if dpkg-query --show --showformat='${db:Status-Status}' 'linux-base' 2>/dev/null | grep -q '^installed$'; then
+
+        var_accounts_tmout='900'
+
+
+        # if 0, no occurrence of tmout found, if 1, occurrence found
+        tmout_found=0
+
+        for f in /etc/bash.bashrc /etc/profile /etc/profile.d/*.sh; do
+            if grep --silent '^\s*TMOUT' $f; then
+                sed -i -E "s/^(\s*)TMOUT\s*=\s*(\w|\$)*(.*)$/\1TMOUT=$var_accounts_tmout\3/g" $f
+                tmout_found=1
+                if ! grep --silent '^\s*readonly TMOUT' $f ; then
+                    echo "readonly TMOUT" >> $f
+                fi
+                if ! grep --silent '^\s*export TMOUT' $f ; then
+                    echo "export TMOUT" >> $f
+                fi
+            fi
+        done
+
+        OLD_UMASK=$(umask)
+        umask u=rw,go=r
+        if [ $tmout_found -eq 0 ]; then
+                echo -e "\n# Set TMOUT to $var_accounts_tmout per security requirements" >> /etc/profile.d/tmout.sh
+                echo "TMOUT=$var_accounts_tmout" >> /etc/profile.d/tmout.sh
+                echo "readonly TMOUT" >> /etc/profile.d/tmout.sh
+                echo "export TMOUT" >> /etc/profile.d/tmout.sh
+        fi
+        umask $OLD_UMASK
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+tags:
+  - 800-53r4_high
+  - 800-53r4_low
+  - 800-53r4_moderate
+  - cis_lvl1
+  - cis_lvl2
+  - client
+  - server

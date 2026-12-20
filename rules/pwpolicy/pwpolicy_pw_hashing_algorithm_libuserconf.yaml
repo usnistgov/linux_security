@@ -1,0 +1,153 @@
+id: pwpolicy_pw_hashing_algorithm_libuserconf
+title: Set Password Hashing Algorithm in /etc/libuser.conf
+discussion: |
+  Passwords need to be protected at all times, and encryption is the standard method for
+  protecting passwords. If passwords are not encrypted, they can be plainly read
+  (i.e., clear text) and easily compromised. Passwords that are encrypted with a weak algorithm
+  are no more protected than if they are kept in plain text.
+
+
+  This setting ensures user and group account administration utilities are configured to store
+  only encrypted representations of passwords. Additionally, the crypt_style
+  configuration option in /etc/libuser.conf ensures the use of a strong hashing
+  algorithm that makes password cracking attacks more difficult.
+references:
+  disa:
+    cci:
+      - CCI-004062
+    srg:
+      - SRG-OS-000073-GPOS-00041
+    disa_stig:
+      '10':
+        - RHEL-10-600750
+      '9':
+        - RHEL-09-611135
+  nist:
+    800-53r4:
+      - CM-6
+      - IA-5
+    cce:
+      '10':
+        - CCE-90325-2
+      '8':
+        - CCE-80891-5
+      '9':
+        - CCE-88865-1
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '10':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core && { rpm --quiet -q libuser; }; then
+
+        var_password_hashing_algorithm_pam='sha512'
+
+        LIBUSER_CONF="/etc/libuser.conf"
+        CRYPT_STYLE_REGEX='[[:space:]]*\[defaults](.*(\n)+)+?[[:space:]]*crypt_style[[:space:]]*'
+
+        # Try find crypt_style in [defaults] section. If it is here, then change algorithm to sha512.
+        # If it isn't here, then add it to [defaults] section.
+        if grep -qzosP $CRYPT_STYLE_REGEX $LIBUSER_CONF ; then
+                sed -i "s/\(crypt_style[[:space:]]*=[[:space:]]*\).*/\1$var_password_hashing_algorithm_pam/g" $LIBUSER_CONF
+        elif grep -qs "\[defaults]" $LIBUSER_CONF ; then
+                sed -i "/[[:space:]]*\[defaults]/a crypt_style = $var_password_hashing_algorithm_pam" $LIBUSER_CONF
+        else
+                echo -e "[defaults]\ncrypt_style = $var_password_hashing_algorithm_pam" >> $LIBUSER_CONF
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '8':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core && { rpm --quiet -q libuser; }; then
+
+        var_password_hashing_algorithm_pam='sha512'
+
+        LIBUSER_CONF="/etc/libuser.conf"
+        CRYPT_STYLE_REGEX='[[:space:]]*\[defaults](.*(\n)+)+?[[:space:]]*crypt_style[[:space:]]*'
+
+        # Try find crypt_style in [defaults] section. If it is here, then change algorithm to sha512.
+        # If it isn't here, then add it to [defaults] section.
+        if grep -qzosP $CRYPT_STYLE_REGEX $LIBUSER_CONF ; then
+                sed -i "s/\(crypt_style[[:space:]]*=[[:space:]]*\).*/\1$var_password_hashing_algorithm_pam/g" $LIBUSER_CONF
+        elif grep -qs "\[defaults]" $LIBUSER_CONF ; then
+                sed -i "/[[:space:]]*\[defaults]/a crypt_style = $var_password_hashing_algorithm_pam" $LIBUSER_CONF
+        else
+                echo -e "[defaults]\ncrypt_style = $var_password_hashing_algorithm_pam" >> $LIBUSER_CONF
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '9':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core && { rpm --quiet -q libuser; }; then
+
+        var_password_hashing_algorithm_pam='sha512'
+
+        LIBUSER_CONF="/etc/libuser.conf"
+        CRYPT_STYLE_REGEX='[[:space:]]*\[defaults](.*(\n)+)+?[[:space:]]*crypt_style[[:space:]]*'
+
+        # Try find crypt_style in [defaults] section. If it is here, then change algorithm to sha512.
+        # If it isn't here, then add it to [defaults] section.
+        if grep -qzosP $CRYPT_STYLE_REGEX $LIBUSER_CONF ; then
+                sed -i "s/\(crypt_style[[:space:]]*=[[:space:]]*\).*/\1$var_password_hashing_algorithm_pam/g" $LIBUSER_CONF
+        elif grep -qs "\[defaults]" $LIBUSER_CONF ; then
+                sed -i "/[[:space:]]*\[defaults]/a crypt_style = $var_password_hashing_algorithm_pam" $LIBUSER_CONF
+        else
+                echo -e "[defaults]\ncrypt_style = $var_password_hashing_algorithm_pam" >> $LIBUSER_CONF
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+tags:
+  - 800-53r4_high
+  - 800-53r4_low
+  - 800-53r4_moderate
+  - cis_lvl1
+  - cis_lvl2
+  - client
+  - server

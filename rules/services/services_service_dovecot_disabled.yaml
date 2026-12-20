@@ -1,0 +1,174 @@
+id: services_service_dovecot_disabled
+title: Disable Dovecot Service
+discussion: |
+  Running an IMAP or POP3 server provides a network-based
+  avenue of attack, and should be disabled if not needed.
+references:
+  nist:
+    cce:
+      '8':
+        - CCE-82760-0
+      '9':
+        - CCE-84242-7
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '8':
+      severity: unknown
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        SYSTEMCTL_EXEC='/usr/bin/systemctl'
+        if [[ $("$SYSTEMCTL_EXEC" is-system-running) != "offline" ]]; then
+          "$SYSTEMCTL_EXEC" stop 'dovecot.service'
+        fi
+        "$SYSTEMCTL_EXEC" disable 'dovecot.service'
+        "$SYSTEMCTL_EXEC" mask 'dovecot.service'
+        # Disable socket activation if we have a unit file for it
+        if "$SYSTEMCTL_EXEC" -q list-unit-files dovecot.socket; then
+            if [[ $("$SYSTEMCTL_EXEC" is-system-running) != "offline" ]]; then
+              "$SYSTEMCTL_EXEC" stop 'dovecot.socket'
+            fi
+            "$SYSTEMCTL_EXEC" mask 'dovecot.socket'
+        fi
+        # The service may not be running because it has been started and failed,
+        # so let's reset the state so OVAL checks pass.
+        # Service should be 'inactive', not 'failed' after reboot though.
+        "$SYSTEMCTL_EXEC" reset-failed 'dovecot.service' || true
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '9':
+      severity: unknown
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        SYSTEMCTL_EXEC='/usr/bin/systemctl'
+        if [[ $("$SYSTEMCTL_EXEC" is-system-running) != "offline" ]]; then
+          "$SYSTEMCTL_EXEC" stop 'dovecot.service'
+        fi
+        "$SYSTEMCTL_EXEC" disable 'dovecot.service'
+        "$SYSTEMCTL_EXEC" mask 'dovecot.service'
+        # Disable socket activation if we have a unit file for it
+        if "$SYSTEMCTL_EXEC" -q list-unit-files dovecot.socket; then
+            if [[ $("$SYSTEMCTL_EXEC" is-system-running) != "offline" ]]; then
+              "$SYSTEMCTL_EXEC" stop 'dovecot.socket'
+            fi
+            "$SYSTEMCTL_EXEC" mask 'dovecot.socket'
+        fi
+        # The service may not be running because it has been started and failed,
+        # so let's reset the state so OVAL checks pass.
+        # Service should be 'inactive', not 'failed' after reboot though.
+        "$SYSTEMCTL_EXEC" reset-failed 'dovecot.service' || true
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+  ubuntu:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '2204':
+      severity: unknown
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if dpkg-query --show --showformat='${db:Status-Status}' 'linux-base' 2>/dev/null | grep -q '^installed$'; then
+
+        SYSTEMCTL_EXEC='/usr/bin/systemctl'
+        if [[ $("$SYSTEMCTL_EXEC" is-system-running) != "offline" ]]; then
+          "$SYSTEMCTL_EXEC" stop 'dovecot.service'
+        fi
+        "$SYSTEMCTL_EXEC" disable 'dovecot.service'
+        "$SYSTEMCTL_EXEC" mask 'dovecot.service'
+        # Disable socket activation if we have a unit file for it
+        if "$SYSTEMCTL_EXEC" -q list-unit-files dovecot.socket; then
+            if [[ $("$SYSTEMCTL_EXEC" is-system-running) != "offline" ]]; then
+              "$SYSTEMCTL_EXEC" stop 'dovecot.socket'
+            fi
+            "$SYSTEMCTL_EXEC" mask 'dovecot.socket'
+        fi
+        # The service may not be running because it has been started and failed,
+        # so let's reset the state so OVAL checks pass.
+        # Service should be 'inactive', not 'failed' after reboot though.
+        "$SYSTEMCTL_EXEC" reset-failed 'dovecot.service' || true
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '2404':
+      severity: unknown
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if dpkg-query --show --showformat='${db:Status-Status}' 'linux-base' 2>/dev/null | grep -q '^installed$'; then
+
+        SYSTEMCTL_EXEC='/usr/bin/systemctl'
+        if [[ $("$SYSTEMCTL_EXEC" is-system-running) != "offline" ]]; then
+          "$SYSTEMCTL_EXEC" stop 'dovecot.service'
+        fi
+        "$SYSTEMCTL_EXEC" disable 'dovecot.service'
+        "$SYSTEMCTL_EXEC" mask 'dovecot.service'
+        # Disable socket activation if we have a unit file for it
+        if "$SYSTEMCTL_EXEC" -q list-unit-files dovecot.socket; then
+            if [[ $("$SYSTEMCTL_EXEC" is-system-running) != "offline" ]]; then
+              "$SYSTEMCTL_EXEC" stop 'dovecot.socket'
+            fi
+            "$SYSTEMCTL_EXEC" mask 'dovecot.socket'
+        fi
+        # The service may not be running because it has been started and failed,
+        # so let's reset the state so OVAL checks pass.
+        # Service should be 'inactive', not 'failed' after reboot though.
+        "$SYSTEMCTL_EXEC" reset-failed 'dovecot.service' || true
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+tags:
+  - cis_lvl1
+  - cis_lvl2
+  - client
+  - server

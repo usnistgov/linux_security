@@ -1,0 +1,32 @@
+id: services_dhcp_server_deny_decline
+title: Deny Decline Messages
+discussion: |
+  The DHCPDECLINE message can be sent by a DHCP client to indicate
+  that it does not consider the lease offered by the server to be valid. By
+  issuing many DHCPDECLINE messages, a malicious client can exhaust the DHCP
+  server's pool of IP addresses, causing the DHCP server to forget old address
+  allocations.
+references:
+  nist:
+    800-53r4:
+      - CM-6
+      - CM-7
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '8':
+      severity: unknown
+      benchmarks:
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix:
+        - N/A
+tags:
+  - 800-53r4_high
+  - 800-53r4_low
+  - 800-53r4_moderate

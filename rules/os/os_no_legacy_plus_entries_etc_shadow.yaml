@@ -1,0 +1,60 @@
+id: os_no_legacy_plus_entries_etc_shadow
+title: Ensure there are no legacy + NIS entries in /etc/shadow
+discussion: |
+  Using this method to include entries into /etc/shadow is considered legacy
+  and should be avoided. These entries may provide a way for an attacker
+  to gain access to the system.
+references:
+  nist:
+    cce:
+      '8':
+        - CCE-84290-6
+      '9':
+        - CCE-83612-2
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '8':
+      severity: medium
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+
+        if grep -q '^\+' /etc/shadow; then
+        # backup old file to /etc/shadow-
+           cp /etc/shadow /etc/shadow-
+           chmod 0000 /etc/shadow-
+           sed -i '/^\+.*$/d' /etc/shadow
+        fi
+
+        ---
+    '9':
+      severity: medium
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+
+        if grep -q '^\+' /etc/shadow; then
+        # backup old file to /etc/shadow-
+           cp /etc/shadow /etc/shadow-
+           chmod 0000 /etc/shadow-
+           sed -i '/^\+.*$/d' /etc/shadow
+        fi
+
+        ---
+tags:
+  - N/A

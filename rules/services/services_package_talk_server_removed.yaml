@@ -1,0 +1,68 @@
+id: services_package_talk_server_removed
+title: Uninstall talk-server Package
+discussion: |
+  The talk software presents a security risk as it uses unencrypted protocols
+  for communications. Removing the talk-server package decreases the
+  risk of the accidental (or intentional) activation of talk services.
+references:
+  nist:
+    cce:
+      '8':
+        - CCE-82180-1
+      '9':
+        - CCE-84158-5
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '8':
+      severity: medium
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+
+        # CAUTION: This remediation script will remove talk-server
+        # from the system, and may remove any packages
+        # that depend on talk-server. Execute this
+        # remediation AFTER testing on a non-production
+        # system!
+
+
+        if rpm -q --quiet "talk-server" ; then
+        yum remove -y "talk-server"
+        fi
+
+        ---
+    '9':
+      severity: medium
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+
+        # CAUTION: This remediation script will remove talk-server
+        # from the system, and may remove any packages
+        # that depend on talk-server. Execute this
+        # remediation AFTER testing on a non-production
+        # system!
+
+
+        if rpm -q --quiet "talk-server" ; then
+        dnf remove -y --noautoremove "talk-server"
+        fi
+
+        ---
+tags:
+  - N/A

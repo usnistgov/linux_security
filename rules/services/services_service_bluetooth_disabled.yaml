@@ -1,0 +1,223 @@
+id: services_service_bluetooth_disabled
+title: Disable Bluetooth Service
+discussion: |
+  Disabling the bluetooth service prevents the system from attempting
+  connections to Bluetooth devices, which entails some security risk.
+  Nevertheless, variation in this risk decision may be expected due to the
+  utility of Bluetooth connectivity and its limited range.
+references:
+  nist:
+    800-53r4:
+      - AC-18
+      - CM-6
+      - CM-7
+      - MP-7
+    cce:
+      '10':
+        - CCE-90381-5
+      '8':
+        - CCE-87231-7
+      '9':
+        - CCE-86761-4
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '10':
+      severity: medium
+      benchmarks:
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        SYSTEMCTL_EXEC='/usr/bin/systemctl'
+        if [[ $("$SYSTEMCTL_EXEC" is-system-running) != "offline" ]]; then
+          "$SYSTEMCTL_EXEC" stop 'bluetooth.service'
+        fi
+        "$SYSTEMCTL_EXEC" disable 'bluetooth.service'
+        "$SYSTEMCTL_EXEC" mask 'bluetooth.service'
+        # Disable socket activation if we have a unit file for it
+        if "$SYSTEMCTL_EXEC" -q list-unit-files bluetooth.socket; then
+            if [[ $("$SYSTEMCTL_EXEC" is-system-running) != "offline" ]]; then
+              "$SYSTEMCTL_EXEC" stop 'bluetooth.socket'
+            fi
+            "$SYSTEMCTL_EXEC" mask 'bluetooth.socket'
+        fi
+        # The service may not be running because it has been started and failed,
+        # so let's reset the state so OVAL checks pass.
+        # Service should be 'inactive', not 'failed' after reboot though.
+        "$SYSTEMCTL_EXEC" reset-failed 'bluetooth.service' || true
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '8':
+      severity: medium
+      benchmarks:
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        SYSTEMCTL_EXEC='/usr/bin/systemctl'
+        if [[ $("$SYSTEMCTL_EXEC" is-system-running) != "offline" ]]; then
+          "$SYSTEMCTL_EXEC" stop 'bluetooth.service'
+        fi
+        "$SYSTEMCTL_EXEC" disable 'bluetooth.service'
+        "$SYSTEMCTL_EXEC" mask 'bluetooth.service'
+        # Disable socket activation if we have a unit file for it
+        if "$SYSTEMCTL_EXEC" -q list-unit-files bluetooth.socket; then
+            if [[ $("$SYSTEMCTL_EXEC" is-system-running) != "offline" ]]; then
+              "$SYSTEMCTL_EXEC" stop 'bluetooth.socket'
+            fi
+            "$SYSTEMCTL_EXEC" mask 'bluetooth.socket'
+        fi
+        # The service may not be running because it has been started and failed,
+        # so let's reset the state so OVAL checks pass.
+        # Service should be 'inactive', not 'failed' after reboot though.
+        "$SYSTEMCTL_EXEC" reset-failed 'bluetooth.service' || true
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '9':
+      severity: medium
+      benchmarks:
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        SYSTEMCTL_EXEC='/usr/bin/systemctl'
+        if [[ $("$SYSTEMCTL_EXEC" is-system-running) != "offline" ]]; then
+          "$SYSTEMCTL_EXEC" stop 'bluetooth.service'
+        fi
+        "$SYSTEMCTL_EXEC" disable 'bluetooth.service'
+        "$SYSTEMCTL_EXEC" mask 'bluetooth.service'
+        # Disable socket activation if we have a unit file for it
+        if "$SYSTEMCTL_EXEC" -q list-unit-files bluetooth.socket; then
+            if [[ $("$SYSTEMCTL_EXEC" is-system-running) != "offline" ]]; then
+              "$SYSTEMCTL_EXEC" stop 'bluetooth.socket'
+            fi
+            "$SYSTEMCTL_EXEC" mask 'bluetooth.socket'
+        fi
+        # The service may not be running because it has been started and failed,
+        # so let's reset the state so OVAL checks pass.
+        # Service should be 'inactive', not 'failed' after reboot though.
+        "$SYSTEMCTL_EXEC" reset-failed 'bluetooth.service' || true
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+  ubuntu:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '2204':
+      severity: medium
+      benchmarks:
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if dpkg-query --show --showformat='${db:Status-Status}' 'linux-base' 2>/dev/null | grep -q '^installed$'; then
+
+        SYSTEMCTL_EXEC='/usr/bin/systemctl'
+        if [[ $("$SYSTEMCTL_EXEC" is-system-running) != "offline" ]]; then
+          "$SYSTEMCTL_EXEC" stop 'bluetooth.service'
+        fi
+        "$SYSTEMCTL_EXEC" disable 'bluetooth.service'
+        "$SYSTEMCTL_EXEC" mask 'bluetooth.service'
+        # Disable socket activation if we have a unit file for it
+        if "$SYSTEMCTL_EXEC" -q list-unit-files bluetooth.socket; then
+            if [[ $("$SYSTEMCTL_EXEC" is-system-running) != "offline" ]]; then
+              "$SYSTEMCTL_EXEC" stop 'bluetooth.socket'
+            fi
+            "$SYSTEMCTL_EXEC" mask 'bluetooth.socket'
+        fi
+        # The service may not be running because it has been started and failed,
+        # so let's reset the state so OVAL checks pass.
+        # Service should be 'inactive', not 'failed' after reboot though.
+        "$SYSTEMCTL_EXEC" reset-failed 'bluetooth.service' || true
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '2404':
+      severity: medium
+      benchmarks:
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if dpkg-query --show --showformat='${db:Status-Status}' 'linux-base' 2>/dev/null | grep -q '^installed$'; then
+
+        SYSTEMCTL_EXEC='/usr/bin/systemctl'
+        if [[ $("$SYSTEMCTL_EXEC" is-system-running) != "offline" ]]; then
+          "$SYSTEMCTL_EXEC" stop 'bluetooth.service'
+        fi
+        "$SYSTEMCTL_EXEC" disable 'bluetooth.service'
+        "$SYSTEMCTL_EXEC" mask 'bluetooth.service'
+        # Disable socket activation if we have a unit file for it
+        if "$SYSTEMCTL_EXEC" -q list-unit-files bluetooth.socket; then
+            if [[ $("$SYSTEMCTL_EXEC" is-system-running) != "offline" ]]; then
+              "$SYSTEMCTL_EXEC" stop 'bluetooth.socket'
+            fi
+            "$SYSTEMCTL_EXEC" mask 'bluetooth.socket'
+        fi
+        # The service may not be running because it has been started and failed,
+        # so let's reset the state so OVAL checks pass.
+        # Service should be 'inactive', not 'failed' after reboot though.
+        "$SYSTEMCTL_EXEC" reset-failed 'bluetooth.service' || true
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+tags:
+  - 800-53r4_high
+  - 800-53r4_low
+  - 800-53r4_moderate
+  - cis_lvl1
+  - cis_lvl2
+  - client
+  - server

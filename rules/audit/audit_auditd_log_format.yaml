@@ -1,0 +1,186 @@
+id: audit_auditd_log_format
+title: Resolve information before writing to audit logs
+discussion: |
+  If option log_format isn't set to ENRICHED, the
+  audit records will be stored in a format exactly as the kernel sends them.
+references:
+  disa:
+    cci:
+      - CCI-000366
+      - CCI-001487
+    srg:
+      - SRG-OS-000255-GPOS-00096
+      - SRG-OS-000480-GPOS-00227
+    disa_stig:
+      '10':
+        - RHEL-10-500120
+      '8':
+        - RHEL-08-030063
+      '9':
+        - RHEL-09-653100
+  nist:
+    800-53r4:
+      - AU-3
+      - CM-6
+    cce:
+      '10':
+        - CCE-88921-2
+      '8':
+        - CCE-82201-5
+      '9':
+        - CCE-83696-5
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '10':
+      severity: low
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q audit && rpm --quiet -q kernel-core; then
+
+        if [ -e "/etc/audit/auditd.conf" ] ; then
+            LC_ALL=C sed -i "/^\s*log_format\s*=\s*/Id" "/etc/audit/auditd.conf"
+        else
+            touch "/etc/audit/auditd.conf"
+            chmod 0640 "/etc/audit/auditd.conf"
+        fi
+        # make sure file has newline at the end
+        sed -i -e '$a\' "/etc/audit/auditd.conf"
+
+        cp "/etc/audit/auditd.conf" "/etc/audit/auditd.conf.bak"
+        # Insert at the end of the file
+        printf '%s\n' "log_format = ENRICHED" >> "/etc/audit/auditd.conf"
+        # Clean up after ourselves.
+        rm "/etc/audit/auditd.conf.bak"
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '8':
+      severity: low
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q audit && rpm --quiet -q kernel-core; then
+
+        if [ -e "/etc/audit/auditd.conf" ] ; then
+            LC_ALL=C sed -i "/^\s*log_format\s*=\s*/Id" "/etc/audit/auditd.conf"
+        else
+            touch "/etc/audit/auditd.conf"
+            chmod 0640 "/etc/audit/auditd.conf"
+        fi
+        # make sure file has newline at the end
+        sed -i -e '$a\' "/etc/audit/auditd.conf"
+
+        cp "/etc/audit/auditd.conf" "/etc/audit/auditd.conf.bak"
+        # Insert at the end of the file
+        printf '%s\n' "log_format = ENRICHED" >> "/etc/audit/auditd.conf"
+        # Clean up after ourselves.
+        rm "/etc/audit/auditd.conf.bak"
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '9':
+      severity: low
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q audit && rpm --quiet -q kernel-core; then
+
+        if [ -e "/etc/audit/auditd.conf" ] ; then
+            LC_ALL=C sed -i "/^\s*log_format\s*=\s*/Id" "/etc/audit/auditd.conf"
+        else
+            touch "/etc/audit/auditd.conf"
+            chmod 0640 "/etc/audit/auditd.conf"
+        fi
+        # make sure file has newline at the end
+        sed -i -e '$a\' "/etc/audit/auditd.conf"
+
+        cp "/etc/audit/auditd.conf" "/etc/audit/auditd.conf.bak"
+        # Insert at the end of the file
+        printf '%s\n' "log_format = ENRICHED" >> "/etc/audit/auditd.conf"
+        # Clean up after ourselves.
+        rm "/etc/audit/auditd.conf.bak"
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+  ubuntu:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '2004':
+      severity: low
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if dpkg-query --show --showformat='${db:Status-Status}' 'auditd' 2>/dev/null | grep -q '^installed$' && dpkg-query --show --showformat='${db:Status-Status}' 'linux-base' 2>/dev/null | grep -q '^installed$'; then
+
+        if [ -e "/etc/audit/auditd.conf" ] ; then
+
+            LC_ALL=C sed -i "/^\s*log_format\s*=\s*/Id" "/etc/audit/auditd.conf"
+        else
+            touch "/etc/audit/auditd.conf"
+        fi
+        # make sure file has newline at the end
+        sed -i -e '$a\' "/etc/audit/auditd.conf"
+
+        cp "/etc/audit/auditd.conf" "/etc/audit/auditd.conf.bak"
+        # Insert at the end of the file
+        printf '%s\n' "log_format = ENRICHED" >> "/etc/audit/auditd.conf"
+        # Clean up after ourselves.
+        rm "/etc/audit/auditd.conf.bak"
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+tags:
+  - 800-53r4_high
+  - 800-53r4_low
+  - 800-53r4_moderate
+  - client
+  - server

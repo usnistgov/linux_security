@@ -1,0 +1,60 @@
+id: os_no_legacy_plus_entries_etc_group
+title: Ensure there are no legacy + NIS entries in /etc/group
+discussion: |
+  Using this method to include entries into /etc/group is considered legacy
+  and should be avoided. These entries may provide a way for an attacker
+  to gain access to the system.
+references:
+  nist:
+    cce:
+      '8':
+        - CCE-83389-7
+      '9':
+        - CCE-83616-3
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '8':
+      severity: medium
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+
+        if grep -q '^\+' /etc/group; then
+        # backup old file to /etc/group-
+           cp /etc/group /etc/group-
+           chmod 0644 /etc/group-
+           sed -i '/^\+.*$/d' /etc/group
+        fi
+
+        ---
+    '9':
+      severity: medium
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+
+        if grep -q '^\+' /etc/group; then
+        # backup old file to /etc/group-
+           cp /etc/group /etc/group-
+           chmod 0644 /etc/group-
+           sed -i '/^\+.*$/d' /etc/group
+        fi
+
+        ---
+tags:
+  - N/A

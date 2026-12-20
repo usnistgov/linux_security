@@ -1,0 +1,203 @@
+id: ssh_sshd_allow_only_protocol2
+title: Allow Only SSH Protocol 2
+discussion: |
+  SSH protocol version 1 is an insecure implementation of the SSH protocol and
+  has many well-known vulnerability exploits. Exploits of the SSH daemon could provide
+  immediate root access to the system.
+references:
+  disa:
+    cci:
+      - CCI-000197
+      - CCI-000366
+    srg:
+      - SRG-OS-000074-GPOS-00042
+      - SRG-OS-000480-GPOS-00227
+  nist:
+    800-53r4:
+      - AC-17
+      - CM-6
+      - IA-5
+      - MA-4
+      - SC-13
+    cce:
+      '10':
+        - CCE-90571-1
+      '8':
+        - CCE-80894-9
+      '9':
+        - CCE-90812-9
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '10':
+      severity: high
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core && { ( rpm --quiet -q openssh-server && { real="$(epoch=$(rpm -q --queryformat '%{EPOCH}' openssh-server); version=$(rpm -q --queryformat '%{VERSION}' openssh-server); [ "$epoch" = "(none)" ] && echo "0:$version" || echo "$epoch:$version")"; expected="0:7.0"; [[ "$real" != "$expected" ]] && printf "%s\n%s" "$real" "$expected" | sort -VC; } ); }; then
+
+        mkdir -p /etc/ssh/sshd_config.d
+        chmod 0700 /etc/ssh/sshd_config.d
+        touch /etc/ssh/sshd_config.d/00-complianceascode-hardening.conf
+        chmod 0600 /etc/ssh/sshd_config.d/00-complianceascode-hardening.conf
+        LC_ALL=C sed -i "/^\s*Protocol\s\+/Id" "/etc/ssh/sshd_config"
+        LC_ALL=C sed -i "/^\s*Protocol\s\+/Id" "/etc/ssh/sshd_config.d"/*.conf
+        if [ -e "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf" ] ; then
+            LC_ALL=C sed -i "/^\s*Protocol\s\+/Id" "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf"
+        else
+            touch "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf"
+            chmod 0644 "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf"
+        fi
+        # make sure file has newline at the end
+        sed -i -e '$a\' "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf"
+
+        cp "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf" "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf.bak"
+        # Insert at the beginning of the file
+        printf '%s\n' "Protocol 2" > "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf"
+        cat "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf.bak" >> "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf"
+        # Clean up after ourselves.
+        rm "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf.bak"
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '8':
+      severity: high
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core && { ( rpm --quiet -q openssh-server && { real="$(epoch=$(rpm -q --queryformat '%{EPOCH}' openssh-server); version=$(rpm -q --queryformat '%{VERSION}' openssh-server); [ "$epoch" = "(none)" ] && echo "0:$version" || echo "$epoch:$version")"; expected="0:7.0"; [[ "$real" != "$expected" ]] && printf "%s\n%s" "$real" "$expected" | sort -VC; } ); }; then
+
+        if [ -e "/etc/ssh/sshd_config" ] ; then
+            LC_ALL=C sed -i "/^\s*Protocol\s\+/Id" "/etc/ssh/sshd_config"
+        else
+            touch "/etc/ssh/sshd_config"
+            chmod 0600 "/etc/ssh/sshd_config"
+        fi
+        # make sure file has newline at the end
+        sed -i -e '$a\' "/etc/ssh/sshd_config"
+
+        cp "/etc/ssh/sshd_config" "/etc/ssh/sshd_config.bak"
+        # Insert at the beginning of the file
+        printf '%s\n' "Protocol 2" > "/etc/ssh/sshd_config"
+        cat "/etc/ssh/sshd_config.bak" >> "/etc/ssh/sshd_config"
+        # Clean up after ourselves.
+        rm "/etc/ssh/sshd_config.bak"
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '9':
+      severity: high
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core && { ( rpm --quiet -q openssh-server && { real="$(epoch=$(rpm -q --queryformat '%{EPOCH}' openssh-server); version=$(rpm -q --queryformat '%{VERSION}' openssh-server); [ "$epoch" = "(none)" ] && echo "0:$version" || echo "$epoch:$version")"; expected="0:7.0"; [[ "$real" != "$expected" ]] && printf "%s\n%s" "$real" "$expected" | sort -VC; } ); }; then
+
+        mkdir -p /etc/ssh/sshd_config.d
+        chmod 0700 /etc/ssh/sshd_config.d
+        touch /etc/ssh/sshd_config.d/00-complianceascode-hardening.conf
+        chmod 0600 /etc/ssh/sshd_config.d/00-complianceascode-hardening.conf
+        LC_ALL=C sed -i "/^\s*Protocol\s\+/Id" "/etc/ssh/sshd_config"
+        LC_ALL=C sed -i "/^\s*Protocol\s\+/Id" "/etc/ssh/sshd_config.d"/*.conf
+        if [ -e "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf" ] ; then
+            LC_ALL=C sed -i "/^\s*Protocol\s\+/Id" "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf"
+        else
+            touch "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf"
+            chmod 0644 "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf"
+        fi
+        # make sure file has newline at the end
+        sed -i -e '$a\' "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf"
+
+        cp "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf" "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf.bak"
+        # Insert at the beginning of the file
+        printf '%s\n' "Protocol 2" > "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf"
+        cat "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf.bak" >> "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf"
+        # Clean up after ourselves.
+        rm "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf.bak"
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+  ubuntu:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '2004':
+      severity: high
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if dpkg-query --show --showformat='${db:Status-Status}' 'linux-base' 2>/dev/null | grep -q '^installed$'; then
+
+        mkdir -p /etc/ssh/sshd_config.d
+        touch /etc/ssh/sshd_config.d/00-complianceascode-hardening.conf
+        chmod 0600 /etc/ssh/sshd_config.d/00-complianceascode-hardening.conf
+
+        LC_ALL=C sed -i "/^\s*Protocol\s\+/Id" "/etc/ssh/sshd_config"
+        LC_ALL=C sed -i "/^\s*Protocol\s\+/Id" "/etc/ssh/sshd_config.d"/*.conf
+        if [ -e "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf" ] ; then
+
+            LC_ALL=C sed -i "/^\s*Protocol\s\+/Id" "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf"
+        else
+            touch "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf"
+        fi
+        # make sure file has newline at the end
+        sed -i -e '$a\' "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf"
+
+        cp "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf" "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf.bak"
+        # Insert at the beginning of the file
+        printf '%s\n' "Protocol 2" > "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf"
+        cat "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf.bak" >> "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf"
+        # Clean up after ourselves.
+        rm "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf.bak"
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+tags:
+  - 800-53r4_high
+  - 800-53r4_low
+  - 800-53r4_moderate

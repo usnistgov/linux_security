@@ -1,0 +1,128 @@
+id: services_package_telnet_server_removed
+title: Uninstall telnet-server Package
+discussion: |
+  It is detrimental for operating systems to provide, or install by default,
+  functionality exceeding requirements or mission objectives. These
+  unnecessary capabilities are often overlooked and therefore may remain
+  insecure. They increase the risk to the platform by providing additional
+  attack vectors.
+
+  The telnet service provides an unencrypted remote access service which does
+  not provide for the confidentiality and integrity of user passwords or the
+  remote session. If a privileged user were to login using this service, the
+  privileged user password could be compromised.
+
+  Removing the telnet-server package decreases the risk of the
+  telnet service's accidental (or intentional) activation.
+references:
+  disa:
+    cci:
+      - CCI-000381
+    srg:
+      - SRG-OS-000095-GPOS-00049
+    disa_stig:
+      '10':
+        - RHEL-10-200020
+      '8':
+        - RHEL-08-040000
+      '9':
+        - RHEL-09-215040
+  nist:
+    800-53r4:
+      - CM-6
+      - CM-7
+    cce:
+      '10':
+        - CCE-88105-2
+      '8':
+        - CCE-82182-7
+      '9':
+        - CCE-84149-4
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '10':
+      severity: high
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+
+        # CAUTION: This remediation script will remove telnet-server
+        # from the system, and may remove any packages
+        # that depend on telnet-server. Execute this
+        # remediation AFTER testing on a non-production
+        # system!
+
+
+        if rpm -q --quiet "telnet-server" ; then
+        dnf remove -y --noautoremove "telnet-server"
+        fi
+
+        ---
+    '8':
+      severity: high
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+
+        # CAUTION: This remediation script will remove telnet-server
+        # from the system, and may remove any packages
+        # that depend on telnet-server. Execute this
+        # remediation AFTER testing on a non-production
+        # system!
+
+
+        if rpm -q --quiet "telnet-server" ; then
+        yum remove -y "telnet-server"
+        fi
+
+        ---
+    '9':
+      severity: high
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+
+        # CAUTION: This remediation script will remove telnet-server
+        # from the system, and may remove any packages
+        # that depend on telnet-server. Execute this
+        # remediation AFTER testing on a non-production
+        # system!
+
+
+        if rpm -q --quiet "telnet-server" ; then
+        dnf remove -y --noautoremove "telnet-server"
+        fi
+
+        ---
+tags:
+  - 800-53r4_high
+  - 800-53r4_low
+  - 800-53r4_moderate
+  - cis_lvl1
+  - cis_lvl2
+  - client
+  - server

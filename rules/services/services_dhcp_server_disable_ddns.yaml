@@ -1,0 +1,35 @@
+id: services_dhcp_server_disable_ddns
+title: Do Not Use Dynamic DNS
+discussion: |
+  The Dynamic DNS protocol is used to remotely update the data served
+  by a DNS server. DHCP servers can use Dynamic DNS to publish information about
+  their clients. This setup carries security risks, and its use is not
+  recommended.  If Dynamic DNS must be used despite the risks it poses, it is
+  critical that Dynamic DNS transactions be protected using TSIG or some other
+  cryptographic authentication mechanism. See dhcpd.conf(5) for more information
+  about protecting the DHCP server from passing along malicious DNS data from its
+  clients.
+references:
+  nist:
+    800-53r4:
+      - CM-6
+      - CM-7
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '8':
+      severity: unknown
+      benchmarks:
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix:
+        - N/A
+tags:
+  - 800-53r4_high
+  - 800-53r4_low
+  - 800-53r4_moderate

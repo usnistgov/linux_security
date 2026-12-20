@@ -1,0 +1,573 @@
+id: networking_sysctl_net_ipv4_conf_default_rp_filter
+title: Enable Kernel Parameter to Use Reverse Path Filtering on IPv4 Interfaces by
+  Default
+discussion: |
+  Enabling reverse path filtering drops packets with source addresses
+  that should not have been able to be received on the interface they were
+  received on. It should not be used on systems which are routers for
+  complicated networks, but is helpful for end hosts and routers serving small
+  networks.
+references:
+  disa:
+    cci:
+      - CCI-000366
+    srg:
+      - SRG-OS-000480-GPOS-00227
+    disa_stig:
+      '10':
+        - RHEL-10-800160
+      '8':
+        - RHEL-08-040287
+      '9':
+        - RHEL-09-253050
+  nist:
+    800-53r4:
+      - CM-6
+      - CM-7
+      - SC-7
+    cce:
+      '10':
+        - CCE-87424-8
+      '8':
+        - CCE-81022-6
+      '9':
+        - CCE-84009-0
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '10':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        #
+        # Set sysctl config file which to save the desired value
+        #
+
+        SYSCONFIG_FILE='/etc/sysctl.d/net_ipv4_conf_default_rp_filter.conf'
+
+
+        # Comment out any occurrences of net.ipv4.conf.default.rp_filter from /etc/sysctl.d/*.conf files
+
+        for f in /etc/sysctl.d/*.conf /run/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf; do
+
+
+          # skip systemd-sysctl symlink (/etc/sysctl.d/99-sysctl.conf -> /etc/sysctl.conf)
+          if [[ "$(readlink -f "$f")" == "/etc/sysctl.conf" ]]; then continue; fi
+
+          if [[ "$(readlink -f "$f")" == "$(readlink -f "${SYSCONFIG_FILE}")" ]]; then
+            # entries starting with net.ipv4.conf.default.rp_filter in the file this remediation writes to
+            # are replaced in place below, commenting them out would make the remediation non-idempotent
+            matching_list=$(grep -P '^(?!#)(?!net.ipv4.conf.default.rp_filter\b).*[\s]*net.ipv4.conf.default.rp_filter.*$' $f | uniq )
+          else
+            matching_list=$(grep -P '^(?!#).*[\s]*net.ipv4.conf.default.rp_filter.*$' $f | uniq )
+          fi
+          if ! test -z "$matching_list"; then
+            while IFS= read -r entry; do
+              escaped_entry=$(sed -e 's|/|\\/|g' <<< "$entry")
+              # comment out "net.ipv4.conf.default.rp_filter" matches to preserve user data
+              sed -i --follow-symlinks "s/^${escaped_entry}$/# &/g" $f
+            done <<< "$matching_list"
+          fi
+        done
+        sysctl_net_ipv4_conf_default_rp_filter_value='1'
+
+
+        #
+        # Set runtime for net.ipv4.conf.default.rp_filter
+        #
+        if ! { rpm --quiet -q kernel bootc && ! rpm --quiet -q openshift-kubelet && { [ -f "/run/.containerenv" ] || [ -f "/.containerenv" ]; }; } ; then
+            /sbin/sysctl -q -n -w net.ipv4.conf.default.rp_filter="$sysctl_net_ipv4_conf_default_rp_filter_value"
+        fi
+
+        #
+        # If net.ipv4.conf.default.rp_filter present in /etc/sysctl.conf, change value to appropriate value
+        #   else, add "net.ipv4.conf.default.rp_filter = value" to /etc/sysctl.conf
+        #
+
+        if [ -f /etc/sysctl.conf ]; then
+            sed -i "/^net.ipv4.conf.default.rp_filter/d" /etc/sysctl.conf
+        fi
+
+        # Strip any search characters in the key arg so that the key can be replaced without
+        # adding any search characters to the config file.
+        stripped_key=$(sed 's/[\^=\$,;+]*//g' <<< "^net.ipv4.conf.default.rp_filter")
+
+        # shellcheck disable=SC2059
+        printf -v formatted_output "%s = %s" "$stripped_key" "$sysctl_net_ipv4_conf_default_rp_filter_value"
+
+        # If the key exists, change it. Otherwise, add it to the config_file.
+        # We search for the key string followed by a word boundary (matched by \>),
+        # so if we search for 'setting', 'setting2' won't match.
+        if LC_ALL=C grep -q -m 1 -i -e "^net.ipv4.conf.default.rp_filter\\>" "${SYSCONFIG_FILE}"; then
+            escaped_formatted_output=$(sed -e 's|/|\\/|g' <<< "$formatted_output")
+            LC_ALL=C sed -i --follow-symlinks "s/^net.ipv4.conf.default.rp_filter\\>.*/$escaped_formatted_output/gi" "${SYSCONFIG_FILE}"
+        else
+            if [[ -s "${SYSCONFIG_FILE}" ]] && [[ -n "$(tail -c 1 -- "${SYSCONFIG_FILE}" || true)" ]]; then
+                LC_ALL=C sed -i --follow-symlinks '$a'\\ "${SYSCONFIG_FILE}"
+            fi
+            cce="CCE-87424-8"
+            printf '# Per %s: Set %s in %s\n' "${cce}" "${formatted_output}" "${SYSCONFIG_FILE}" >> "${SYSCONFIG_FILE}"
+            printf '%s\n' "$formatted_output" >> "${SYSCONFIG_FILE}"
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '8':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        #
+        # Set sysctl config file which to save the desired value
+        #
+
+        SYSCONFIG_FILE='/etc/sysctl.d/net_ipv4_conf_default_rp_filter.conf'
+
+
+        # Comment out any occurrences of net.ipv4.conf.default.rp_filter from /etc/sysctl.d/*.conf files
+
+        for f in /etc/sysctl.d/*.conf /run/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf; do
+
+
+          # skip systemd-sysctl symlink (/etc/sysctl.d/99-sysctl.conf -> /etc/sysctl.conf)
+          if [[ "$(readlink -f "$f")" == "/etc/sysctl.conf" ]]; then continue; fi
+
+          if [[ "$(readlink -f "$f")" == "$(readlink -f "${SYSCONFIG_FILE}")" ]]; then
+            # entries starting with net.ipv4.conf.default.rp_filter in the file this remediation writes to
+            # are replaced in place below, commenting them out would make the remediation non-idempotent
+            matching_list=$(grep -P '^(?!#)(?!net.ipv4.conf.default.rp_filter\b).*[\s]*net.ipv4.conf.default.rp_filter.*$' $f | uniq )
+          else
+            matching_list=$(grep -P '^(?!#).*[\s]*net.ipv4.conf.default.rp_filter.*$' $f | uniq )
+          fi
+          if ! test -z "$matching_list"; then
+            while IFS= read -r entry; do
+              escaped_entry=$(sed -e 's|/|\\/|g' <<< "$entry")
+              # comment out "net.ipv4.conf.default.rp_filter" matches to preserve user data
+              sed -i --follow-symlinks "s/^${escaped_entry}$/# &/g" $f
+            done <<< "$matching_list"
+          fi
+        done
+        sysctl_net_ipv4_conf_default_rp_filter_value='1'
+
+
+        #
+        # Set runtime for net.ipv4.conf.default.rp_filter
+        #
+        if ! { rpm --quiet -q kernel bootc && ! rpm --quiet -q openshift-kubelet && { [ -f "/run/.containerenv" ] || [ -f "/.containerenv" ]; }; } ; then
+            /sbin/sysctl -q -n -w net.ipv4.conf.default.rp_filter="$sysctl_net_ipv4_conf_default_rp_filter_value"
+        fi
+
+        #
+        # If net.ipv4.conf.default.rp_filter present in /etc/sysctl.conf, change value to appropriate value
+        #   else, add "net.ipv4.conf.default.rp_filter = value" to /etc/sysctl.conf
+        #
+
+        if [ -f /etc/sysctl.conf ]; then
+            sed -i "/^net.ipv4.conf.default.rp_filter/d" /etc/sysctl.conf
+        fi
+
+        # Strip any search characters in the key arg so that the key can be replaced without
+        # adding any search characters to the config file.
+        stripped_key=$(sed 's/[\^=\$,;+]*//g' <<< "^net.ipv4.conf.default.rp_filter")
+
+        # shellcheck disable=SC2059
+        printf -v formatted_output "%s = %s" "$stripped_key" "$sysctl_net_ipv4_conf_default_rp_filter_value"
+
+        # If the key exists, change it. Otherwise, add it to the config_file.
+        # We search for the key string followed by a word boundary (matched by \>),
+        # so if we search for 'setting', 'setting2' won't match.
+        if LC_ALL=C grep -q -m 1 -i -e "^net.ipv4.conf.default.rp_filter\\>" "${SYSCONFIG_FILE}"; then
+            escaped_formatted_output=$(sed -e 's|/|\\/|g' <<< "$formatted_output")
+            LC_ALL=C sed -i --follow-symlinks "s/^net.ipv4.conf.default.rp_filter\\>.*/$escaped_formatted_output/gi" "${SYSCONFIG_FILE}"
+        else
+            if [[ -s "${SYSCONFIG_FILE}" ]] && [[ -n "$(tail -c 1 -- "${SYSCONFIG_FILE}" || true)" ]]; then
+                LC_ALL=C sed -i --follow-symlinks '$a'\\ "${SYSCONFIG_FILE}"
+            fi
+            cce="CCE-81022-6"
+            printf '# Per %s: Set %s in %s\n' "${cce}" "${formatted_output}" "${SYSCONFIG_FILE}" >> "${SYSCONFIG_FILE}"
+            printf '%s\n' "$formatted_output" >> "${SYSCONFIG_FILE}"
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '9':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        #
+        # Set sysctl config file which to save the desired value
+        #
+
+        SYSCONFIG_FILE='/etc/sysctl.d/net_ipv4_conf_default_rp_filter.conf'
+
+
+        # Comment out any occurrences of net.ipv4.conf.default.rp_filter from /etc/sysctl.d/*.conf files
+
+        for f in /etc/sysctl.d/*.conf /run/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf; do
+
+
+          # skip systemd-sysctl symlink (/etc/sysctl.d/99-sysctl.conf -> /etc/sysctl.conf)
+          if [[ "$(readlink -f "$f")" == "/etc/sysctl.conf" ]]; then continue; fi
+
+          if [[ "$(readlink -f "$f")" == "$(readlink -f "${SYSCONFIG_FILE}")" ]]; then
+            # entries starting with net.ipv4.conf.default.rp_filter in the file this remediation writes to
+            # are replaced in place below, commenting them out would make the remediation non-idempotent
+            matching_list=$(grep -P '^(?!#)(?!net.ipv4.conf.default.rp_filter\b).*[\s]*net.ipv4.conf.default.rp_filter.*$' $f | uniq )
+          else
+            matching_list=$(grep -P '^(?!#).*[\s]*net.ipv4.conf.default.rp_filter.*$' $f | uniq )
+          fi
+          if ! test -z "$matching_list"; then
+            while IFS= read -r entry; do
+              escaped_entry=$(sed -e 's|/|\\/|g' <<< "$entry")
+              # comment out "net.ipv4.conf.default.rp_filter" matches to preserve user data
+              sed -i --follow-symlinks "s/^${escaped_entry}$/# &/g" $f
+            done <<< "$matching_list"
+          fi
+        done
+        sysctl_net_ipv4_conf_default_rp_filter_value='1'
+
+
+        #
+        # Set runtime for net.ipv4.conf.default.rp_filter
+        #
+        if ! { rpm --quiet -q kernel bootc && ! rpm --quiet -q openshift-kubelet && { [ -f "/run/.containerenv" ] || [ -f "/.containerenv" ]; }; } ; then
+            /sbin/sysctl -q -n -w net.ipv4.conf.default.rp_filter="$sysctl_net_ipv4_conf_default_rp_filter_value"
+        fi
+
+        #
+        # If net.ipv4.conf.default.rp_filter present in /etc/sysctl.conf, change value to appropriate value
+        #   else, add "net.ipv4.conf.default.rp_filter = value" to /etc/sysctl.conf
+        #
+
+        if [ -f /etc/sysctl.conf ]; then
+            sed -i "/^net.ipv4.conf.default.rp_filter/d" /etc/sysctl.conf
+        fi
+
+        # Strip any search characters in the key arg so that the key can be replaced without
+        # adding any search characters to the config file.
+        stripped_key=$(sed 's/[\^=\$,;+]*//g' <<< "^net.ipv4.conf.default.rp_filter")
+
+        # shellcheck disable=SC2059
+        printf -v formatted_output "%s = %s" "$stripped_key" "$sysctl_net_ipv4_conf_default_rp_filter_value"
+
+        # If the key exists, change it. Otherwise, add it to the config_file.
+        # We search for the key string followed by a word boundary (matched by \>),
+        # so if we search for 'setting', 'setting2' won't match.
+        if LC_ALL=C grep -q -m 1 -i -e "^net.ipv4.conf.default.rp_filter\\>" "${SYSCONFIG_FILE}"; then
+            escaped_formatted_output=$(sed -e 's|/|\\/|g' <<< "$formatted_output")
+            LC_ALL=C sed -i --follow-symlinks "s/^net.ipv4.conf.default.rp_filter\\>.*/$escaped_formatted_output/gi" "${SYSCONFIG_FILE}"
+        else
+            if [[ -s "${SYSCONFIG_FILE}" ]] && [[ -n "$(tail -c 1 -- "${SYSCONFIG_FILE}" || true)" ]]; then
+                LC_ALL=C sed -i --follow-symlinks '$a'\\ "${SYSCONFIG_FILE}"
+            fi
+            cce="CCE-84009-0"
+            printf '# Per %s: Set %s in %s\n' "${cce}" "${formatted_output}" "${SYSCONFIG_FILE}" >> "${SYSCONFIG_FILE}"
+            printf '%s\n' "$formatted_output" >> "${SYSCONFIG_FILE}"
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+  ubuntu:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '2004':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if dpkg-query --show --showformat='${db:Status-Status}' 'linux-base' 2>/dev/null | grep -q '^installed$'; then
+
+        # Comment out any occurrences of net.ipv4.conf.default.rp_filter from /etc/sysctl.d/*.conf files
+
+        for f in /etc/sysctl.d/*.conf /run/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf /etc/ufw/sysctl.conf; do
+
+
+          # skip systemd-sysctl symlink (/etc/sysctl.d/99-sysctl.conf -> /etc/sysctl.conf)
+          if [[ "$(readlink -f "$f")" == "/etc/sysctl.conf" ]]; then continue; fi
+
+          matching_list=$(grep -P '^(?!#).*[\s]*net.ipv4.conf.default.rp_filter.*$' $f | uniq )
+          if ! test -z "$matching_list"; then
+            while IFS= read -r entry; do
+              escaped_entry=$(sed -e 's|/|\\/|g' <<< "$entry")
+              # comment out "net.ipv4.conf.default.rp_filter" matches to preserve user data
+              sed -i --follow-symlinks "s/^${escaped_entry}$/# &/g" $f
+            done <<< "$matching_list"
+          fi
+        done
+
+        #
+        # Set sysctl config file which to save the desired value
+        #
+
+        SYSCONFIG_FILE="/etc/sysctl.conf"
+
+        sysctl_net_ipv4_conf_default_rp_filter_value='1'
+
+
+        #
+        # Set runtime for net.ipv4.conf.default.rp_filter
+        #
+        if ! { rpm --quiet -q kernel rpm-ostree bootc && ! rpm --quiet -q openshift-kubelet && { [ -f "/run/.containerenv" ] || [ -f "/.containerenv" ]; }; } ; then
+            /sbin/sysctl -q -n -w net.ipv4.conf.default.rp_filter="$sysctl_net_ipv4_conf_default_rp_filter_value"
+        fi
+
+        #
+        # If net.ipv4.conf.default.rp_filter present in /etc/sysctl.conf, change value to appropriate value
+        #   else, add "net.ipv4.conf.default.rp_filter = value" to /etc/sysctl.conf
+        #
+
+        # Strip any search characters in the key arg so that the key can be replaced without
+        # adding any search characters to the config file.
+        stripped_key=$(sed 's/[\^=\$,;+]*//g' <<< "^net.ipv4.conf.default.rp_filter")
+
+        # shellcheck disable=SC2059
+        printf -v formatted_output "%s = %s" "$stripped_key" "$sysctl_net_ipv4_conf_default_rp_filter_value"
+
+        # If the key exists, change it. Otherwise, add it to the config_file.
+        # We search for the key string followed by a word boundary (matched by \>),
+        # so if we search for 'setting', 'setting2' won't match.
+        if LC_ALL=C grep -q -m 1 -i -e "^net.ipv4.conf.default.rp_filter\\>" "${SYSCONFIG_FILE}"; then
+            escaped_formatted_output=$(sed -e 's|/|\\/|g' <<< "$formatted_output")
+            LC_ALL=C sed -i --follow-symlinks "s/^net.ipv4.conf.default.rp_filter\\>.*/$escaped_formatted_output/gi" "${SYSCONFIG_FILE}"
+        else
+            if [[ -s "${SYSCONFIG_FILE}" ]] && [[ -n "$(tail -c 1 -- "${SYSCONFIG_FILE}" || true)" ]]; then
+                LC_ALL=C sed -i --follow-symlinks '$a'\\ "${SYSCONFIG_FILE}"
+            fi
+            printf '%s\n' "$formatted_output" >> "${SYSCONFIG_FILE}"
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '2204':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if dpkg-query --show --showformat='${db:Status-Status}' 'linux-base' 2>/dev/null | grep -q '^installed$'; then
+
+        #
+        # Set sysctl config file which to save the desired value
+        #
+
+        SYSCONFIG_FILE="/etc/sysctl.conf"
+
+
+        # Comment out any occurrences of net.ipv4.conf.default.rp_filter from /etc/sysctl.d/*.conf files
+
+        for f in /etc/sysctl.d/*.conf /run/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf /etc/ufw/sysctl.conf; do
+
+
+          # skip systemd-sysctl symlink (/etc/sysctl.d/99-sysctl.conf -> /etc/sysctl.conf)
+          if [[ "$(readlink -f "$f")" == "/etc/sysctl.conf" ]]; then continue; fi
+
+          if [[ "$(readlink -f "$f")" == "$(readlink -f "${SYSCONFIG_FILE}")" ]]; then
+            # entries starting with net.ipv4.conf.default.rp_filter in the file this remediation writes to
+            # are replaced in place below, commenting them out would make the remediation non-idempotent
+            matching_list=$(grep -P '^(?!#)(?!net.ipv4.conf.default.rp_filter\b).*[\s]*net.ipv4.conf.default.rp_filter.*$' $f | uniq )
+          else
+            matching_list=$(grep -P '^(?!#).*[\s]*net.ipv4.conf.default.rp_filter.*$' $f | uniq )
+          fi
+          if ! test -z "$matching_list"; then
+            while IFS= read -r entry; do
+              escaped_entry=$(sed -e 's|/|\\/|g' <<< "$entry")
+              # comment out "net.ipv4.conf.default.rp_filter" matches to preserve user data
+              sed -i --follow-symlinks "s/^${escaped_entry}$/# &/g" $f
+            done <<< "$matching_list"
+          fi
+        done
+        sysctl_net_ipv4_conf_default_rp_filter_value='1'
+
+
+        #
+        # Set runtime for net.ipv4.conf.default.rp_filter
+        #
+        if ! /bin/false ; then
+            /sbin/sysctl -q -n -w net.ipv4.conf.default.rp_filter="$sysctl_net_ipv4_conf_default_rp_filter_value"
+        fi
+
+        #
+        # If net.ipv4.conf.default.rp_filter present in /etc/sysctl.conf, change value to appropriate value
+        #   else, add "net.ipv4.conf.default.rp_filter = value" to /etc/sysctl.conf
+        #
+
+        # Strip any search characters in the key arg so that the key can be replaced without
+        # adding any search characters to the config file.
+        stripped_key=$(sed 's/[\^=\$,;+]*//g' <<< "^net.ipv4.conf.default.rp_filter")
+
+        # shellcheck disable=SC2059
+        printf -v formatted_output "%s = %s" "$stripped_key" "$sysctl_net_ipv4_conf_default_rp_filter_value"
+
+        # If the key exists, change it. Otherwise, add it to the config_file.
+        # We search for the key string followed by a word boundary (matched by \>),
+        # so if we search for 'setting', 'setting2' won't match.
+        if LC_ALL=C grep -q -m 1 -i -e "^net.ipv4.conf.default.rp_filter\\>" "${SYSCONFIG_FILE}"; then
+            escaped_formatted_output=$(sed -e 's|/|\\/|g' <<< "$formatted_output")
+            LC_ALL=C sed -i --follow-symlinks "s/^net.ipv4.conf.default.rp_filter\\>.*/$escaped_formatted_output/gi" "${SYSCONFIG_FILE}"
+        else
+            if [[ -s "${SYSCONFIG_FILE}" ]] && [[ -n "$(tail -c 1 -- "${SYSCONFIG_FILE}" || true)" ]]; then
+                LC_ALL=C sed -i --follow-symlinks '$a'\\ "${SYSCONFIG_FILE}"
+            fi
+            printf '%s\n' "$formatted_output" >> "${SYSCONFIG_FILE}"
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '2404':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if dpkg-query --show --showformat='${db:Status-Status}' 'linux-base' 2>/dev/null | grep -q '^installed$'; then
+
+        #
+        # Set sysctl config file which to save the desired value
+        #
+
+        SYSCONFIG_FILE="/etc/sysctl.conf"
+
+
+        # Comment out any occurrences of net.ipv4.conf.default.rp_filter from /etc/sysctl.d/*.conf files
+
+        for f in /etc/sysctl.d/*.conf /run/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf /etc/ufw/sysctl.conf; do
+
+
+          # skip systemd-sysctl symlink (/etc/sysctl.d/99-sysctl.conf -> /etc/sysctl.conf)
+          if [[ "$(readlink -f "$f")" == "/etc/sysctl.conf" ]]; then continue; fi
+
+          if [[ "$(readlink -f "$f")" == "$(readlink -f "${SYSCONFIG_FILE}")" ]]; then
+            # entries starting with net.ipv4.conf.default.rp_filter in the file this remediation writes to
+            # are replaced in place below, commenting them out would make the remediation non-idempotent
+            matching_list=$(grep -P '^(?!#)(?!net.ipv4.conf.default.rp_filter\b).*[\s]*net.ipv4.conf.default.rp_filter.*$' $f | uniq )
+          else
+            matching_list=$(grep -P '^(?!#).*[\s]*net.ipv4.conf.default.rp_filter.*$' $f | uniq )
+          fi
+          if ! test -z "$matching_list"; then
+            while IFS= read -r entry; do
+              escaped_entry=$(sed -e 's|/|\\/|g' <<< "$entry")
+              # comment out "net.ipv4.conf.default.rp_filter" matches to preserve user data
+              sed -i --follow-symlinks "s/^${escaped_entry}$/# &/g" $f
+            done <<< "$matching_list"
+          fi
+        done
+        sysctl_net_ipv4_conf_default_rp_filter_value='1'
+
+
+        #
+        # Set runtime for net.ipv4.conf.default.rp_filter
+        #
+        if ! /bin/false ; then
+            /sbin/sysctl -q -n -w net.ipv4.conf.default.rp_filter="$sysctl_net_ipv4_conf_default_rp_filter_value"
+        fi
+
+        #
+        # If net.ipv4.conf.default.rp_filter present in /etc/sysctl.conf, change value to appropriate value
+        #   else, add "net.ipv4.conf.default.rp_filter = value" to /etc/sysctl.conf
+        #
+
+        # Strip any search characters in the key arg so that the key can be replaced without
+        # adding any search characters to the config file.
+        stripped_key=$(sed 's/[\^=\$,;+]*//g' <<< "^net.ipv4.conf.default.rp_filter")
+
+        # shellcheck disable=SC2059
+        printf -v formatted_output "%s = %s" "$stripped_key" "$sysctl_net_ipv4_conf_default_rp_filter_value"
+
+        # If the key exists, change it. Otherwise, add it to the config_file.
+        # We search for the key string followed by a word boundary (matched by \>),
+        # so if we search for 'setting', 'setting2' won't match.
+        if LC_ALL=C grep -q -m 1 -i -e "^net.ipv4.conf.default.rp_filter\\>" "${SYSCONFIG_FILE}"; then
+            escaped_formatted_output=$(sed -e 's|/|\\/|g' <<< "$formatted_output")
+            LC_ALL=C sed -i --follow-symlinks "s/^net.ipv4.conf.default.rp_filter\\>.*/$escaped_formatted_output/gi" "${SYSCONFIG_FILE}"
+        else
+            if [[ -s "${SYSCONFIG_FILE}" ]] && [[ -n "$(tail -c 1 -- "${SYSCONFIG_FILE}" || true)" ]]; then
+                LC_ALL=C sed -i --follow-symlinks '$a'\\ "${SYSCONFIG_FILE}"
+            fi
+            printf '%s\n' "$formatted_output" >> "${SYSCONFIG_FILE}"
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+tags:
+  - 800-53r4_high
+  - 800-53r4_low
+  - 800-53r4_moderate
+  - cis_lvl1
+  - cis_lvl2
+  - client
+  - server

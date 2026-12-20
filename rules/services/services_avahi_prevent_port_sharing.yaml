@@ -1,0 +1,32 @@
+id: services_avahi_prevent_port_sharing
+title: Prevent Other Programs from Using Avahi's Port
+discussion: |
+  This helps ensure that only Avahi is responsible for mDNS traffic coming from
+  that port on the system.
+references:
+  nist:
+    800-53r4:
+      - CM-6
+      - CM-7
+    cce:
+      '8':
+        - CCE-82376-5
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '8':
+      severity: medium
+      benchmarks:
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix:
+        - N/A
+tags:
+  - 800-53r4_high
+  - 800-53r4_low
+  - 800-53r4_moderate

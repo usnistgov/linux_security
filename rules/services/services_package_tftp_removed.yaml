@@ -1,0 +1,105 @@
+id: services_package_tftp_removed
+title: Remove tftp Daemon
+discussion: |
+  It is recommended that TFTP be removed, unless there is a specific need
+  for TFTP (such as a boot server). In that case, use extreme caution when configuring
+  the services.
+references:
+  disa:
+    cci:
+      - CCI-000197
+    srg:
+      - SRG-OS-000074-GPOS-00042
+    disa_stig:
+      '10':
+        - RHEL-10-200070
+  nist:
+    cce:
+      '10':
+        - CCE-88586-3
+      '8':
+        - CCE-83590-0
+      '9':
+        - CCE-84153-6
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '10':
+      severity: low
+      benchmarks:
+        - disa_stig
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+
+        # CAUTION: This remediation script will remove tftp
+        # from the system, and may remove any packages
+        # that depend on tftp. Execute this
+        # remediation AFTER testing on a non-production
+        # system!
+
+
+        if rpm -q --quiet "tftp" ; then
+        dnf remove -y --noautoremove "tftp"
+        fi
+
+        ---
+    '8':
+      severity: low
+      benchmarks:
+        - disa_stig
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+
+        # CAUTION: This remediation script will remove tftp
+        # from the system, and may remove any packages
+        # that depend on tftp. Execute this
+        # remediation AFTER testing on a non-production
+        # system!
+
+
+        if rpm -q --quiet "tftp" ; then
+        yum remove -y "tftp"
+        fi
+
+        ---
+    '9':
+      severity: low
+      benchmarks:
+        - disa_stig
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+
+        # CAUTION: This remediation script will remove tftp
+        # from the system, and may remove any packages
+        # that depend on tftp. Execute this
+        # remediation AFTER testing on a non-production
+        # system!
+
+
+        if rpm -q --quiet "tftp" ; then
+        dnf remove -y --noautoremove "tftp"
+        fi
+
+        ---
+tags:
+  - cis_lvl1
+  - cis_lvl2
+  - client
+  - server

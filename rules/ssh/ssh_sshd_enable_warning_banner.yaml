@@ -1,0 +1,215 @@
+id: ssh_sshd_enable_warning_banner
+title: Enable SSH Warning Banner from /etc/issue
+discussion: |
+  The warning message reinforces policy awareness during the logon process and
+  facilitates possible legal action against attackers. Alternatively, systems
+  whose ownership should not be obvious should ensure usage of a banner that does
+  not provide easy attribution.
+references:
+  disa:
+    cci:
+      - CCI-000048
+      - CCI-001384
+      - CCI-001385
+      - CCI-001386
+      - CCI-001387
+      - CCI-001388
+    srg:
+      - SRG-OS-000023-GPOS-00006
+      - SRG-OS-000228-GPOS-00088
+    disa_stig:
+      '10':
+        - RHEL-10-700010
+      '8':
+        - RHEL-08-010040
+      '9':
+        - RHEL-09-255025
+  nist:
+    800-53r4:
+      - AC-8
+      - AC-17
+      - CM-6
+    cce:
+      '10':
+        - CCE-86539-4
+      '8':
+        - CCE-80905-3
+      '9':
+        - CCE-90807-9
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '10':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        mkdir -p /etc/ssh/sshd_config.d
+        chmod 0700 /etc/ssh/sshd_config.d
+        touch /etc/ssh/sshd_config.d/00-complianceascode-hardening.conf
+        chmod 0600 /etc/ssh/sshd_config.d/00-complianceascode-hardening.conf
+        LC_ALL=C sed -i "/^\s*Banner\s\+/Id" "/etc/ssh/sshd_config"
+        LC_ALL=C sed -i "/^\s*Banner\s\+/Id" "/etc/ssh/sshd_config.d"/*.conf
+        if [ -e "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf" ] ; then
+            LC_ALL=C sed -i "/^\s*Banner\s\+/Id" "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf"
+        else
+            touch "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf"
+            chmod 0644 "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf"
+        fi
+        # make sure file has newline at the end
+        sed -i -e '$a\' "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf"
+
+        cp "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf" "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf.bak"
+        # Insert at the beginning of the file
+        printf '%s\n' "Banner /etc/issue" > "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf"
+        cat "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf.bak" >> "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf"
+        # Clean up after ourselves.
+        rm "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf.bak"
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '8':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        if [ -e "/etc/ssh/sshd_config" ] ; then
+            LC_ALL=C sed -i "/^\s*Banner\s\+/Id" "/etc/ssh/sshd_config"
+        else
+            touch "/etc/ssh/sshd_config"
+            chmod 0600 "/etc/ssh/sshd_config"
+        fi
+        # make sure file has newline at the end
+        sed -i -e '$a\' "/etc/ssh/sshd_config"
+
+        cp "/etc/ssh/sshd_config" "/etc/ssh/sshd_config.bak"
+        # Insert at the beginning of the file
+        printf '%s\n' "Banner /etc/issue" > "/etc/ssh/sshd_config"
+        cat "/etc/ssh/sshd_config.bak" >> "/etc/ssh/sshd_config"
+        # Clean up after ourselves.
+        rm "/etc/ssh/sshd_config.bak"
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '9':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        mkdir -p /etc/ssh/sshd_config.d
+        chmod 0700 /etc/ssh/sshd_config.d
+        touch /etc/ssh/sshd_config.d/00-complianceascode-hardening.conf
+        chmod 0600 /etc/ssh/sshd_config.d/00-complianceascode-hardening.conf
+        LC_ALL=C sed -i "/^\s*Banner\s\+/Id" "/etc/ssh/sshd_config"
+        LC_ALL=C sed -i "/^\s*Banner\s\+/Id" "/etc/ssh/sshd_config.d"/*.conf
+        if [ -e "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf" ] ; then
+            LC_ALL=C sed -i "/^\s*Banner\s\+/Id" "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf"
+        else
+            touch "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf"
+            chmod 0644 "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf"
+        fi
+        # make sure file has newline at the end
+        sed -i -e '$a\' "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf"
+
+        cp "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf" "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf.bak"
+        # Insert at the beginning of the file
+        printf '%s\n' "Banner /etc/issue" > "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf"
+        cat "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf.bak" >> "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf"
+        # Clean up after ourselves.
+        rm "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf.bak"
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+  ubuntu:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '2004':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if dpkg-query --show --showformat='${db:Status-Status}' 'linux-base' 2>/dev/null | grep -q '^installed$'; then
+
+        mkdir -p /etc/ssh/sshd_config.d
+        touch /etc/ssh/sshd_config.d/00-complianceascode-hardening.conf
+        chmod 0600 /etc/ssh/sshd_config.d/00-complianceascode-hardening.conf
+
+        LC_ALL=C sed -i "/^\s*Banner\s\+/Id" "/etc/ssh/sshd_config"
+        LC_ALL=C sed -i "/^\s*Banner\s\+/Id" "/etc/ssh/sshd_config.d"/*.conf
+        if [ -e "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf" ] ; then
+
+            LC_ALL=C sed -i "/^\s*Banner\s\+/Id" "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf"
+        else
+            touch "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf"
+        fi
+        # make sure file has newline at the end
+        sed -i -e '$a\' "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf"
+
+        cp "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf" "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf.bak"
+        # Insert at the beginning of the file
+        printf '%s\n' "Banner /etc/issue" > "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf"
+        cat "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf.bak" >> "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf"
+        # Clean up after ourselves.
+        rm "/etc/ssh/sshd_config.d/00-complianceascode-hardening.conf.bak"
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+tags:
+  - 800-53r4_high
+  - 800-53r4_low
+  - 800-53r4_moderate
+  - client
+  - server

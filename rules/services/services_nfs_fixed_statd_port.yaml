@@ -1,0 +1,23 @@
+id: services_nfs_fixed_statd_port
+title: Configure statd to use static port
+discussion: |
+  Restricting services to always use a given port enables firewalling
+  to be done more effectively.
+references: {}
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '8':
+      severity: unknown
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix:
+        - N/A
+tags:
+  - N/A

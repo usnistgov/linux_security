@@ -1,0 +1,166 @@
+id: os_gnome_session_idle_user_locks
+title: Ensure Users Cannot Change GNOME3 Session Idle Settings
+discussion: |
+  A session time-out lock is a temporary action taken when a user stops work and moves away from the immediate
+  physical vicinity of the information system but does not logout because of the temporary nature of the absence.
+  Rather than relying on the user to manually lock their operating system session prior to vacating the vicinity,
+  GNOME desktops can be configured to identify when a user's session has idled and take action to initiate the
+  session lock. As such, users should not be allowed to change session settings.
+references:
+  disa:
+    cci:
+      - CCI-000057
+      - CCI-000060
+    srg:
+      - SRG-OS-000029-GPOS-00010
+      - SRG-OS-000031-GPOS-00012
+    disa_stig:
+      '10':
+        - RHEL-10-700760
+      '8':
+        - RHEL-08-020081
+      '9':
+        - RHEL-09-271070
+  nist:
+    800-53r4:
+      - CM-6
+    cce:
+      '10':
+        - CCE-88587-1
+      '8':
+        - CCE-80781-8
+      '9':
+        - CCE-85971-0
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '10':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q gdm; then
+
+        # Check for setting in any of the DConf db directories
+        LOCKFILES=$(grep -r "^/org/gnome/desktop/session/idle-delay$" "/etc/dconf/db/" \
+                    | grep -v 'distro\|ibus\|local.d' | grep ":" | cut -d":" -f1)
+        LOCKSFOLDER="/etc/dconf/db/local.d/locks"
+
+        mkdir -p "${LOCKSFOLDER}"
+        chmod 0755 "${LOCKSFOLDER}"
+
+        # Comment out the configurations in databases different from the target one
+        if [[ ! -z "${LOCKFILES}" ]]
+        then
+            sed -i -E "s|^/org/gnome/desktop/session/idle-delay$|#&|" "${LOCKFILES[@]}"
+        fi
+
+        if ! grep -qr "^/org/gnome/desktop/session/idle-delay$" /etc/dconf/db/local.d/
+        then
+            echo "/org/gnome/desktop/session/idle-delay" >> "/etc/dconf/db/local.d/locks/00-security-settings-lock"
+        fi
+        dconf update
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '8':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q gdm; then
+
+        # Check for setting in any of the DConf db directories
+        LOCKFILES=$(grep -r "^/org/gnome/desktop/session/idle-delay$" "/etc/dconf/db/" \
+                    | grep -v 'distro\|ibus\|local.d' | grep ":" | cut -d":" -f1)
+        LOCKSFOLDER="/etc/dconf/db/local.d/locks"
+
+        mkdir -p "${LOCKSFOLDER}"
+        chmod 0755 "${LOCKSFOLDER}"
+
+        # Comment out the configurations in databases different from the target one
+        if [[ ! -z "${LOCKFILES}" ]]
+        then
+            sed -i -E "s|^/org/gnome/desktop/session/idle-delay$|#&|" "${LOCKFILES[@]}"
+        fi
+
+        if ! grep -qr "^/org/gnome/desktop/session/idle-delay$" /etc/dconf/db/local.d/
+        then
+            echo "/org/gnome/desktop/session/idle-delay" >> "/etc/dconf/db/local.d/locks/00-security-settings-lock"
+        fi
+        dconf update
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '9':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q gdm; then
+
+        # Check for setting in any of the DConf db directories
+        LOCKFILES=$(grep -r "^/org/gnome/desktop/session/idle-delay$" "/etc/dconf/db/" \
+                    | grep -v 'distro\|ibus\|local.d' | grep ":" | cut -d":" -f1)
+        LOCKSFOLDER="/etc/dconf/db/local.d/locks"
+
+        mkdir -p "${LOCKSFOLDER}"
+        chmod 0755 "${LOCKSFOLDER}"
+
+        # Comment out the configurations in databases different from the target one
+        if [[ ! -z "${LOCKFILES}" ]]
+        then
+            sed -i -E "s|^/org/gnome/desktop/session/idle-delay$|#&|" "${LOCKFILES[@]}"
+        fi
+
+        if ! grep -qr "^/org/gnome/desktop/session/idle-delay$" /etc/dconf/db/local.d/
+        then
+            echo "/org/gnome/desktop/session/idle-delay" >> "/etc/dconf/db/local.d/locks/00-security-settings-lock"
+        fi
+        dconf update
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+tags:
+  - 800-53r4_high
+  - 800-53r4_low
+  - 800-53r4_moderate
+  - cis_lvl1
+  - cis_lvl2
+  - client
+  - server

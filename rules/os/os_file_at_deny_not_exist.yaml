@@ -1,0 +1,93 @@
+id: os_file_at_deny_not_exist
+title: Ensure that /etc/at.deny does not exist
+discussion: |
+  Access to at should be restricted.
+  It is easier to manage an allow list than a deny list.
+references:
+  nist:
+    cce:
+      '10':
+        - CCE-89507-8
+      '8':
+        - CCE-86945-3
+      '9':
+        - CCE-86946-1
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '10':
+      severity: medium
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        if [[ -f  /etc/at.deny ]]; then
+                rm /etc/at.deny
+            fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '8':
+      severity: medium
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        if [[ -f  /etc/at.deny ]]; then
+                rm /etc/at.deny
+            fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '9':
+      severity: medium
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        if [[ -f  /etc/at.deny ]]; then
+                rm /etc/at.deny
+            fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+tags:
+  - cis_lvl1
+  - cis_lvl2
+  - client
+  - server

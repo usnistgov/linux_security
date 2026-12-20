@@ -1,0 +1,65 @@
+id: ssh_keys_passphrase_protected
+title: Verify the SSH Private Key Files Have a Passcode
+discussion: |
+  If an unauthorized user obtains access to a private key without a passcode,
+  that user would have unauthorized access to any system where the associated
+  public key has been installed.
+references:
+  disa:
+    cci:
+      - CCI-000186
+    srg:
+      - SRG-OS-000067-GPOS-00035
+    disa_stig:
+      '10':
+        - RHEL-10-701240
+      '8':
+        - RHEL-08-010100
+      '9':
+        - RHEL-09-611190
+  nist:
+    cce:
+      '10':
+        - CCE-89160-6
+      '8':
+        - CCE-90781-6
+      '9':
+        - CCE-86553-5
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '10':
+      severity: medium
+      benchmarks:
+        - disa_stig
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix:
+        - N/A
+    '8':
+      severity: medium
+      benchmarks:
+        - disa_stig
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix:
+        - N/A
+    '9':
+      severity: medium
+      benchmarks:
+        - disa_stig
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix:
+        - N/A
+tags:
+  - client
+  - server
