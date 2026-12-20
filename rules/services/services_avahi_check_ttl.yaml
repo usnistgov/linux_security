@@ -1,0 +1,35 @@
+id: services_avahi_check_ttl
+title: Check Avahi Responses' TTL Field
+discussion: |
+  This helps to ensure that only mDNS responses from the local network are
+  processed, because the TTL field in a packet is decremented from its initial
+  value of 255 whenever it is routed from one network to another. Although a
+  properly-configured router or firewall should not allow mDNS packets into
+  the local network at all, this option provides another check to ensure they
+  are not permitted.
+references:
+  nist:
+    800-53r4:
+      - CM-6
+    cce:
+      '8':
+        - CCE-82377-3
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '8':
+      severity: low
+      benchmarks:
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix:
+        - N/A
+tags:
+  - 800-53r4_high
+  - 800-53r4_low
+  - 800-53r4_moderate

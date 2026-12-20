@@ -1,0 +1,50 @@
+id: os_service_psacct_enabled
+title: Enable Process Accounting (psacct)
+discussion: |
+  The psacct service can provide administrators a convenient
+  view into some user activities. However, it should be noted that the auditing
+  system and its audit records provide more authoritative and comprehensive
+  records.
+references:
+  nist:
+    800-53r4:
+      - AU-12
+      - CM-6
+    cce:
+      '8':
+        - CCE-82401-1
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '8':
+      severity: low
+      benchmarks:
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        SYSTEMCTL_EXEC='/usr/bin/systemctl'
+        "$SYSTEMCTL_EXEC" unmask 'psacct.service'
+        if [[ $("$SYSTEMCTL_EXEC" is-system-running) != "offline" ]]; then
+          "$SYSTEMCTL_EXEC" start 'psacct.service'
+        fi
+        "$SYSTEMCTL_EXEC" enable 'psacct.service'
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+tags:
+  - 800-53r4_high
+  - 800-53r4_low
+  - 800-53r4_moderate

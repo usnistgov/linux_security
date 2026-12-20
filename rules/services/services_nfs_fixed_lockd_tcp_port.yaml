@@ -1,0 +1,23 @@
+id: services_nfs_fixed_lockd_tcp_port
+title: Configure lockd to use static TCP port
+discussion: |
+  Restrict service to always use a given port, so that firewalling can be done
+  effectively.
+references: {}
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '8':
+      severity: unknown
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix:
+        - N/A
+tags:
+  - N/A

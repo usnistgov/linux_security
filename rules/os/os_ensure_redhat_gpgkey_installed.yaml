@@ -1,0 +1,185 @@
+id: os_ensure_redhat_gpgkey_installed
+title: Ensure Red Hat GPG Key Installed
+discussion: |
+  Changes to software components can have significant effects on the overall
+  security of the operating system. This requirement ensures the software has
+  not been tampered with and that it has been provided by a trusted vendor.
+  The Red Hat GPG key is necessary to cryptographically verify packages are
+  from Red Hat.
+references:
+  disa:
+    cci:
+      - CCI-003992
+    srg:
+      - SRG-OS-000366-GPOS-00153
+    disa_stig:
+      '10':
+        - RHEL-10-001020
+      '8':
+        - RHEL-08-010019
+      '9':
+        - RHEL-09-214010
+  nist:
+    800-53r4:
+      - CM-5
+      - CM-6
+      - SC-12
+      - SI-7
+    cce:
+      '10':
+        - CCE-88256-3
+      '8':
+        - CCE-80795-8
+      '9':
+        - CCE-84180-9
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '10':
+      severity: high
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # The two fingerprints below are retrieved from https://access.redhat.com/security/team/key
+        readonly REDHAT_RELEASE_FINGERPRINT="567E347AD0044ADE55BA8A5F199E2F91FD431D51"
+        readonly REDHAT_AUXILIARY_FINGERPRINT="7E4624258C406535D56D6F135054E4A45A6340B3"
+
+        readonly REDHAT_PQC_FINGERPRINT="FCD355B305707A62DA143AB6E422397E50FE8467A2A95343D246D6276AFEDF8F"
+
+
+        # Location of the key we would like to import (once it's integrity verified)
+        readonly REDHAT_RELEASE_KEY="/etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release"
+
+        RPM_GPG_DIR_PERMS=$(stat -c %a "$(dirname "$REDHAT_RELEASE_KEY")")
+
+        # Verify /etc/pki/rpm-gpg directory permissions are safe
+        if [ "${RPM_GPG_DIR_PERMS}" -le "755" ]
+        then
+          # If they are safe, try to obtain fingerprints from the key file
+          # (to ensure there won't be e.g. CRC error).
+
+            if grep -qP "^ID=[\"']?rhel[\"']?$" "/etc/os-release" && { real="$(grep -P "^VERSION_ID=[\"']?[\w.]+[\"']?$" /etc/os-release | sed "s/^VERSION_ID=[\"']\?\([^\"']\+\)[\"']\?$/\1/")"; expected="10.1"; printf "%s\n%s" "$expected" "$real" | sort -VC; }
+            then
+              readarray -t GPG_OUT < <(sq inspect "$REDHAT_RELEASE_KEY" | grep Fingerprint: | cut -d ":" -f 2)
+            else
+              readarray -t GPG_OUT < <(gpg --show-keys --with-fingerprint --with-colons "$REDHAT_RELEASE_KEY" | grep -A1 "^pub" | grep "^fpr" | cut -d ":" -f 10)
+            fi
+
+          GPG_RESULT=$?
+          # No CRC error, safe to proceed
+          if [ "${GPG_RESULT}" -eq "0" ]
+          then
+          # If $REDHAT_RELEASE_KEY file doesn't contain any keys with unknown fingerprint, import it
+
+            if grep -qP "^ID=[\"']?rhel[\"']?$" "/etc/os-release" && { real="$(grep -P "^VERSION_ID=[\"']?[\w.]+[\"']?$" /etc/os-release | sed "s/^VERSION_ID=[\"']\?\([^\"']\+\)[\"']\?$/\1/")"; expected="10.1"; printf "%s\n%s" "$expected" "$real" | sort -VC; }
+            then
+              echo "${GPG_OUT[*]}" | grep -vE "${REDHAT_RELEASE_FINGERPRINT}|${REDHAT_AUXILIARY_FINGERPRINT}|${REDHAT_PQC_FINGERPRINT}" || rpm --import "${REDHAT_RELEASE_KEY}"
+            else
+              echo "${GPG_OUT[*]}" | grep -vE "${REDHAT_RELEASE_FINGERPRINT}|${REDHAT_AUXILIARY_FINGERPRINT}" || rpm --import "${REDHAT_RELEASE_KEY}"
+            fi
+
+          fi
+        fi
+
+        ---
+    '8':
+      severity: high
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # The two fingerprints below are retrieved from https://access.redhat.com/security/team/key
+        readonly REDHAT_RELEASE_FINGERPRINT="567E347AD0044ADE55BA8A5F199E2F91FD431D51"
+        readonly REDHAT_AUXILIARY_FINGERPRINT="6A6AA7C97C8890AEC6AEBFE2F76F66C3D4082792"
+
+
+        # Location of the key we would like to import (once it's integrity verified)
+        readonly REDHAT_RELEASE_KEY="/etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release"
+
+        RPM_GPG_DIR_PERMS=$(stat -c %a "$(dirname "$REDHAT_RELEASE_KEY")")
+
+        # Verify /etc/pki/rpm-gpg directory permissions are safe
+        if [ "${RPM_GPG_DIR_PERMS}" -le "755" ]
+        then
+          # If they are safe, try to obtain fingerprints from the key file
+          # (to ensure there won't be e.g. CRC error).
+
+          readarray -t GPG_OUT < <(gpg --show-keys --with-fingerprint --with-colons "$REDHAT_RELEASE_KEY" | grep -A1 "^pub" | grep "^fpr" | cut -d ":" -f 10)
+
+          GPG_RESULT=$?
+          # No CRC error, safe to proceed
+          if [ "${GPG_RESULT}" -eq "0" ]
+          then
+          # If $REDHAT_RELEASE_KEY file doesn't contain any keys with unknown fingerprint, import it
+
+            echo "${GPG_OUT[*]}" | grep -vE "${REDHAT_RELEASE_FINGERPRINT}|${REDHAT_AUXILIARY_FINGERPRINT}" || rpm --import "${REDHAT_RELEASE_KEY}"
+
+          fi
+        fi
+
+        ---
+    '9':
+      severity: high
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # The two fingerprints below are retrieved from https://access.redhat.com/security/team/key
+        readonly REDHAT_RELEASE_FINGERPRINT="567E347AD0044ADE55BA8A5F199E2F91FD431D51"
+        readonly REDHAT_AUXILIARY_FINGERPRINT="7E4624258C406535D56D6F135054E4A45A6340B3"
+
+
+        # Location of the key we would like to import (once it's integrity verified)
+        readonly REDHAT_RELEASE_KEY="/etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release"
+
+        RPM_GPG_DIR_PERMS=$(stat -c %a "$(dirname "$REDHAT_RELEASE_KEY")")
+
+        # Verify /etc/pki/rpm-gpg directory permissions are safe
+        if [ "${RPM_GPG_DIR_PERMS}" -le "755" ]
+        then
+          # If they are safe, try to obtain fingerprints from the key file
+          # (to ensure there won't be e.g. CRC error).
+
+          readarray -t GPG_OUT < <(gpg --show-keys --with-fingerprint --with-colons "$REDHAT_RELEASE_KEY" | grep -A1 "^pub" | grep "^fpr" | cut -d ":" -f 10)
+
+          GPG_RESULT=$?
+          # No CRC error, safe to proceed
+          if [ "${GPG_RESULT}" -eq "0" ]
+          then
+          # If $REDHAT_RELEASE_KEY file doesn't contain any keys with unknown fingerprint, import it
+
+            echo "${GPG_OUT[*]}" | grep -vE "${REDHAT_RELEASE_FINGERPRINT}|${REDHAT_AUXILIARY_FINGERPRINT}" || rpm --import "${REDHAT_RELEASE_KEY}"
+
+          fi
+        fi
+
+        ---
+tags:
+  - 800-53r4_high
+  - 800-53r4_low
+  - 800-53r4_moderate
+  - cis_lvl1
+  - cis_lvl2
+  - client
+  - server

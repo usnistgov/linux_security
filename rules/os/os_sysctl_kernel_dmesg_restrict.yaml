@@ -1,0 +1,562 @@
+id: os_sysctl_kernel_dmesg_restrict
+title: Restrict Access to Kernel Message Buffer
+discussion: |
+  Unprivileged access to the kernel syslog can expose sensitive kernel
+  address information.
+references:
+  disa:
+    cci:
+      - CCI-001082
+      - CCI-001090
+    srg:
+      - SRG-OS-000132-GPOS-00067
+      - SRG-OS-000138-GPOS-00069
+    disa_stig:
+      '10':
+        - RHEL-10-701030
+      '8':
+        - RHEL-08-010375
+      '9':
+        - RHEL-09-213010
+      '2004':
+        - UBTU-20-010401
+      '2204':
+        - UBTU-22-213010
+      '2404':
+        - UBTU-24-600140
+  nist:
+    800-53r4:
+      - SI-11
+    cce:
+      '10':
+        - CCE-89000-4
+      '8':
+        - CCE-80913-7
+      '9':
+        - CCE-83952-2
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '10':
+      severity: low
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        #
+        # Set sysctl config file which to save the desired value
+        #
+
+        SYSCONFIG_FILE='/etc/sysctl.d/kernel_dmesg_restrict.conf'
+
+
+        # Comment out any occurrences of kernel.dmesg_restrict from /etc/sysctl.d/*.conf files
+
+        for f in /etc/sysctl.d/*.conf /run/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf; do
+
+
+          # skip systemd-sysctl symlink (/etc/sysctl.d/99-sysctl.conf -> /etc/sysctl.conf)
+          if [[ "$(readlink -f "$f")" == "/etc/sysctl.conf" ]]; then continue; fi
+
+          if [[ "$(readlink -f "$f")" == "$(readlink -f "${SYSCONFIG_FILE}")" ]]; then
+            # entries starting with kernel.dmesg_restrict in the file this remediation writes to
+            # are replaced in place below, commenting them out would make the remediation non-idempotent
+            matching_list=$(grep -P '^(?!#)(?!kernel.dmesg_restrict\b).*[\s]*kernel.dmesg_restrict.*$' $f | uniq )
+          else
+            matching_list=$(grep -P '^(?!#).*[\s]*kernel.dmesg_restrict.*$' $f | uniq )
+          fi
+          if ! test -z "$matching_list"; then
+            while IFS= read -r entry; do
+              escaped_entry=$(sed -e 's|/|\\/|g' <<< "$entry")
+              # comment out "kernel.dmesg_restrict" matches to preserve user data
+              sed -i --follow-symlinks "s/^${escaped_entry}$/# &/g" $f
+            done <<< "$matching_list"
+          fi
+        done
+
+        #
+        # Set runtime for kernel.dmesg_restrict
+        #
+        if ! { rpm --quiet -q kernel bootc && ! rpm --quiet -q openshift-kubelet && { [ -f "/run/.containerenv" ] || [ -f "/.containerenv" ]; }; } ; then
+            /sbin/sysctl -q -n -w kernel.dmesg_restrict="1"
+        fi
+
+        #
+        # If kernel.dmesg_restrict present in /etc/sysctl.conf, change value to "1"
+        #   else, add "kernel.dmesg_restrict = 1" to /etc/sysctl.conf
+        #
+
+        if [ -f /etc/sysctl.conf ]; then
+            sed -i "/^kernel.dmesg_restrict/d" /etc/sysctl.conf
+        fi
+
+        # Strip any search characters in the key arg so that the key can be replaced without
+        # adding any search characters to the config file.
+        stripped_key=$(sed 's/[\^=\$,;+]*//g' <<< "^kernel.dmesg_restrict")
+
+        # shellcheck disable=SC2059
+        printf -v formatted_output "%s = %s" "$stripped_key" "1"
+
+        # If the key exists, change it. Otherwise, add it to the config_file.
+        # We search for the key string followed by a word boundary (matched by \>),
+        # so if we search for 'setting', 'setting2' won't match.
+        if LC_ALL=C grep -q -m 1 -i -e "^kernel.dmesg_restrict\\>" "${SYSCONFIG_FILE}"; then
+            escaped_formatted_output=$(sed -e 's|/|\\/|g' <<< "$formatted_output")
+            LC_ALL=C sed -i --follow-symlinks "s/^kernel.dmesg_restrict\\>.*/$escaped_formatted_output/gi" "${SYSCONFIG_FILE}"
+        else
+            if [[ -s "${SYSCONFIG_FILE}" ]] && [[ -n "$(tail -c 1 -- "${SYSCONFIG_FILE}" || true)" ]]; then
+                LC_ALL=C sed -i --follow-symlinks '$a'\\ "${SYSCONFIG_FILE}"
+            fi
+            cce="CCE-89000-4"
+            printf '# Per %s: Set %s in %s\n' "${cce}" "${formatted_output}" "${SYSCONFIG_FILE}" >> "${SYSCONFIG_FILE}"
+            printf '%s\n' "$formatted_output" >> "${SYSCONFIG_FILE}"
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '8':
+      severity: low
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        #
+        # Set sysctl config file which to save the desired value
+        #
+
+        SYSCONFIG_FILE='/etc/sysctl.d/kernel_dmesg_restrict.conf'
+
+
+        # Comment out any occurrences of kernel.dmesg_restrict from /etc/sysctl.d/*.conf files
+
+        for f in /etc/sysctl.d/*.conf /run/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf; do
+
+
+          # skip systemd-sysctl symlink (/etc/sysctl.d/99-sysctl.conf -> /etc/sysctl.conf)
+          if [[ "$(readlink -f "$f")" == "/etc/sysctl.conf" ]]; then continue; fi
+
+          if [[ "$(readlink -f "$f")" == "$(readlink -f "${SYSCONFIG_FILE}")" ]]; then
+            # entries starting with kernel.dmesg_restrict in the file this remediation writes to
+            # are replaced in place below, commenting them out would make the remediation non-idempotent
+            matching_list=$(grep -P '^(?!#)(?!kernel.dmesg_restrict\b).*[\s]*kernel.dmesg_restrict.*$' $f | uniq )
+          else
+            matching_list=$(grep -P '^(?!#).*[\s]*kernel.dmesg_restrict.*$' $f | uniq )
+          fi
+          if ! test -z "$matching_list"; then
+            while IFS= read -r entry; do
+              escaped_entry=$(sed -e 's|/|\\/|g' <<< "$entry")
+              # comment out "kernel.dmesg_restrict" matches to preserve user data
+              sed -i --follow-symlinks "s/^${escaped_entry}$/# &/g" $f
+            done <<< "$matching_list"
+          fi
+        done
+
+        #
+        # Set runtime for kernel.dmesg_restrict
+        #
+        if ! { rpm --quiet -q kernel bootc && ! rpm --quiet -q openshift-kubelet && { [ -f "/run/.containerenv" ] || [ -f "/.containerenv" ]; }; } ; then
+            /sbin/sysctl -q -n -w kernel.dmesg_restrict="1"
+        fi
+
+        #
+        # If kernel.dmesg_restrict present in /etc/sysctl.conf, change value to "1"
+        #   else, add "kernel.dmesg_restrict = 1" to /etc/sysctl.conf
+        #
+
+        if [ -f /etc/sysctl.conf ]; then
+            sed -i "/^kernel.dmesg_restrict/d" /etc/sysctl.conf
+        fi
+
+        # Strip any search characters in the key arg so that the key can be replaced without
+        # adding any search characters to the config file.
+        stripped_key=$(sed 's/[\^=\$,;+]*//g' <<< "^kernel.dmesg_restrict")
+
+        # shellcheck disable=SC2059
+        printf -v formatted_output "%s = %s" "$stripped_key" "1"
+
+        # If the key exists, change it. Otherwise, add it to the config_file.
+        # We search for the key string followed by a word boundary (matched by \>),
+        # so if we search for 'setting', 'setting2' won't match.
+        if LC_ALL=C grep -q -m 1 -i -e "^kernel.dmesg_restrict\\>" "${SYSCONFIG_FILE}"; then
+            escaped_formatted_output=$(sed -e 's|/|\\/|g' <<< "$formatted_output")
+            LC_ALL=C sed -i --follow-symlinks "s/^kernel.dmesg_restrict\\>.*/$escaped_formatted_output/gi" "${SYSCONFIG_FILE}"
+        else
+            if [[ -s "${SYSCONFIG_FILE}" ]] && [[ -n "$(tail -c 1 -- "${SYSCONFIG_FILE}" || true)" ]]; then
+                LC_ALL=C sed -i --follow-symlinks '$a'\\ "${SYSCONFIG_FILE}"
+            fi
+            cce="CCE-80913-7"
+            printf '# Per %s: Set %s in %s\n' "${cce}" "${formatted_output}" "${SYSCONFIG_FILE}" >> "${SYSCONFIG_FILE}"
+            printf '%s\n' "$formatted_output" >> "${SYSCONFIG_FILE}"
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '9':
+      severity: low
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        #
+        # Set sysctl config file which to save the desired value
+        #
+
+        SYSCONFIG_FILE='/etc/sysctl.d/kernel_dmesg_restrict.conf'
+
+
+        # Comment out any occurrences of kernel.dmesg_restrict from /etc/sysctl.d/*.conf files
+
+        for f in /etc/sysctl.d/*.conf /run/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf; do
+
+
+          # skip systemd-sysctl symlink (/etc/sysctl.d/99-sysctl.conf -> /etc/sysctl.conf)
+          if [[ "$(readlink -f "$f")" == "/etc/sysctl.conf" ]]; then continue; fi
+
+          if [[ "$(readlink -f "$f")" == "$(readlink -f "${SYSCONFIG_FILE}")" ]]; then
+            # entries starting with kernel.dmesg_restrict in the file this remediation writes to
+            # are replaced in place below, commenting them out would make the remediation non-idempotent
+            matching_list=$(grep -P '^(?!#)(?!kernel.dmesg_restrict\b).*[\s]*kernel.dmesg_restrict.*$' $f | uniq )
+          else
+            matching_list=$(grep -P '^(?!#).*[\s]*kernel.dmesg_restrict.*$' $f | uniq )
+          fi
+          if ! test -z "$matching_list"; then
+            while IFS= read -r entry; do
+              escaped_entry=$(sed -e 's|/|\\/|g' <<< "$entry")
+              # comment out "kernel.dmesg_restrict" matches to preserve user data
+              sed -i --follow-symlinks "s/^${escaped_entry}$/# &/g" $f
+            done <<< "$matching_list"
+          fi
+        done
+
+        #
+        # Set runtime for kernel.dmesg_restrict
+        #
+        if ! { rpm --quiet -q kernel bootc && ! rpm --quiet -q openshift-kubelet && { [ -f "/run/.containerenv" ] || [ -f "/.containerenv" ]; }; } ; then
+            /sbin/sysctl -q -n -w kernel.dmesg_restrict="1"
+        fi
+
+        #
+        # If kernel.dmesg_restrict present in /etc/sysctl.conf, change value to "1"
+        #   else, add "kernel.dmesg_restrict = 1" to /etc/sysctl.conf
+        #
+
+        if [ -f /etc/sysctl.conf ]; then
+            sed -i "/^kernel.dmesg_restrict/d" /etc/sysctl.conf
+        fi
+
+        # Strip any search characters in the key arg so that the key can be replaced without
+        # adding any search characters to the config file.
+        stripped_key=$(sed 's/[\^=\$,;+]*//g' <<< "^kernel.dmesg_restrict")
+
+        # shellcheck disable=SC2059
+        printf -v formatted_output "%s = %s" "$stripped_key" "1"
+
+        # If the key exists, change it. Otherwise, add it to the config_file.
+        # We search for the key string followed by a word boundary (matched by \>),
+        # so if we search for 'setting', 'setting2' won't match.
+        if LC_ALL=C grep -q -m 1 -i -e "^kernel.dmesg_restrict\\>" "${SYSCONFIG_FILE}"; then
+            escaped_formatted_output=$(sed -e 's|/|\\/|g' <<< "$formatted_output")
+            LC_ALL=C sed -i --follow-symlinks "s/^kernel.dmesg_restrict\\>.*/$escaped_formatted_output/gi" "${SYSCONFIG_FILE}"
+        else
+            if [[ -s "${SYSCONFIG_FILE}" ]] && [[ -n "$(tail -c 1 -- "${SYSCONFIG_FILE}" || true)" ]]; then
+                LC_ALL=C sed -i --follow-symlinks '$a'\\ "${SYSCONFIG_FILE}"
+            fi
+            cce="CCE-83952-2"
+            printf '# Per %s: Set %s in %s\n' "${cce}" "${formatted_output}" "${SYSCONFIG_FILE}" >> "${SYSCONFIG_FILE}"
+            printf '%s\n' "$formatted_output" >> "${SYSCONFIG_FILE}"
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+  ubuntu:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '2004':
+      severity: low
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if dpkg-query --show --showformat='${db:Status-Status}' 'linux-base' 2>/dev/null | grep -q '^installed$'; then
+
+        # Comment out any occurrences of kernel.dmesg_restrict from /etc/sysctl.d/*.conf files
+
+        for f in /etc/sysctl.d/*.conf /run/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf /etc/ufw/sysctl.conf; do
+
+
+          # skip systemd-sysctl symlink (/etc/sysctl.d/99-sysctl.conf -> /etc/sysctl.conf)
+          if [[ "$(readlink -f "$f")" == "/etc/sysctl.conf" ]]; then continue; fi
+
+          matching_list=$(grep -P '^(?!#).*[\s]*kernel.dmesg_restrict.*$' $f | uniq )
+          if ! test -z "$matching_list"; then
+            while IFS= read -r entry; do
+              escaped_entry=$(sed -e 's|/|\\/|g' <<< "$entry")
+              # comment out "kernel.dmesg_restrict" matches to preserve user data
+              sed -i --follow-symlinks "s/^${escaped_entry}$/# &/g" $f
+            done <<< "$matching_list"
+          fi
+        done
+
+        #
+        # Set sysctl config file which to save the desired value
+        #
+
+        SYSCONFIG_FILE="/etc/sysctl.conf"
+
+
+        #
+        # Set runtime for kernel.dmesg_restrict
+        #
+        if ! { rpm --quiet -q kernel rpm-ostree bootc && ! rpm --quiet -q openshift-kubelet && { [ -f "/run/.containerenv" ] || [ -f "/.containerenv" ]; }; } ; then
+            /sbin/sysctl -q -n -w kernel.dmesg_restrict="1"
+        fi
+
+        #
+        # If kernel.dmesg_restrict present in /etc/sysctl.conf, change value to "1"
+        #   else, add "kernel.dmesg_restrict = 1" to /etc/sysctl.conf
+        #
+
+        # Strip any search characters in the key arg so that the key can be replaced without
+        # adding any search characters to the config file.
+        stripped_key=$(sed 's/[\^=\$,;+]*//g' <<< "^kernel.dmesg_restrict")
+
+        # shellcheck disable=SC2059
+        printf -v formatted_output "%s = %s" "$stripped_key" "1"
+
+        # If the key exists, change it. Otherwise, add it to the config_file.
+        # We search for the key string followed by a word boundary (matched by \>),
+        # so if we search for 'setting', 'setting2' won't match.
+        if LC_ALL=C grep -q -m 1 -i -e "^kernel.dmesg_restrict\\>" "${SYSCONFIG_FILE}"; then
+            escaped_formatted_output=$(sed -e 's|/|\\/|g' <<< "$formatted_output")
+            LC_ALL=C sed -i --follow-symlinks "s/^kernel.dmesg_restrict\\>.*/$escaped_formatted_output/gi" "${SYSCONFIG_FILE}"
+        else
+            if [[ -s "${SYSCONFIG_FILE}" ]] && [[ -n "$(tail -c 1 -- "${SYSCONFIG_FILE}" || true)" ]]; then
+                LC_ALL=C sed -i --follow-symlinks '$a'\\ "${SYSCONFIG_FILE}"
+            fi
+            printf '%s\n' "$formatted_output" >> "${SYSCONFIG_FILE}"
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '2204':
+      severity: low
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if dpkg-query --show --showformat='${db:Status-Status}' 'linux-base' 2>/dev/null | grep -q '^installed$'; then
+
+        #
+        # Set sysctl config file which to save the desired value
+        #
+
+        SYSCONFIG_FILE="/etc/sysctl.conf"
+
+
+        # Comment out any occurrences of kernel.dmesg_restrict from /etc/sysctl.d/*.conf files
+
+        for f in /etc/sysctl.d/*.conf /run/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf /etc/ufw/sysctl.conf; do
+
+
+          # skip systemd-sysctl symlink (/etc/sysctl.d/99-sysctl.conf -> /etc/sysctl.conf)
+          if [[ "$(readlink -f "$f")" == "/etc/sysctl.conf" ]]; then continue; fi
+
+          if [[ "$(readlink -f "$f")" == "$(readlink -f "${SYSCONFIG_FILE}")" ]]; then
+            # entries starting with kernel.dmesg_restrict in the file this remediation writes to
+            # are replaced in place below, commenting them out would make the remediation non-idempotent
+            matching_list=$(grep -P '^(?!#)(?!kernel.dmesg_restrict\b).*[\s]*kernel.dmesg_restrict.*$' $f | uniq )
+          else
+            matching_list=$(grep -P '^(?!#).*[\s]*kernel.dmesg_restrict.*$' $f | uniq )
+          fi
+          if ! test -z "$matching_list"; then
+            while IFS= read -r entry; do
+              escaped_entry=$(sed -e 's|/|\\/|g' <<< "$entry")
+              # comment out "kernel.dmesg_restrict" matches to preserve user data
+              sed -i --follow-symlinks "s/^${escaped_entry}$/# &/g" $f
+            done <<< "$matching_list"
+          fi
+        done
+
+        #
+        # Set runtime for kernel.dmesg_restrict
+        #
+        if ! /bin/false ; then
+            /sbin/sysctl -q -n -w kernel.dmesg_restrict="1"
+        fi
+
+        #
+        # If kernel.dmesg_restrict present in /etc/sysctl.conf, change value to "1"
+        #   else, add "kernel.dmesg_restrict = 1" to /etc/sysctl.conf
+        #
+
+        # Strip any search characters in the key arg so that the key can be replaced without
+        # adding any search characters to the config file.
+        stripped_key=$(sed 's/[\^=\$,;+]*//g' <<< "^kernel.dmesg_restrict")
+
+        # shellcheck disable=SC2059
+        printf -v formatted_output "%s = %s" "$stripped_key" "1"
+
+        # If the key exists, change it. Otherwise, add it to the config_file.
+        # We search for the key string followed by a word boundary (matched by \>),
+        # so if we search for 'setting', 'setting2' won't match.
+        if LC_ALL=C grep -q -m 1 -i -e "^kernel.dmesg_restrict\\>" "${SYSCONFIG_FILE}"; then
+            escaped_formatted_output=$(sed -e 's|/|\\/|g' <<< "$formatted_output")
+            LC_ALL=C sed -i --follow-symlinks "s/^kernel.dmesg_restrict\\>.*/$escaped_formatted_output/gi" "${SYSCONFIG_FILE}"
+        else
+            if [[ -s "${SYSCONFIG_FILE}" ]] && [[ -n "$(tail -c 1 -- "${SYSCONFIG_FILE}" || true)" ]]; then
+                LC_ALL=C sed -i --follow-symlinks '$a'\\ "${SYSCONFIG_FILE}"
+            fi
+            printf '%s\n' "$formatted_output" >> "${SYSCONFIG_FILE}"
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '2404':
+      severity: low
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if dpkg-query --show --showformat='${db:Status-Status}' 'linux-base' 2>/dev/null | grep -q '^installed$'; then
+
+        #
+        # Set sysctl config file which to save the desired value
+        #
+
+        SYSCONFIG_FILE="/etc/sysctl.conf"
+
+
+        # Comment out any occurrences of kernel.dmesg_restrict from /etc/sysctl.d/*.conf files
+
+        for f in /etc/sysctl.d/*.conf /run/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf /etc/ufw/sysctl.conf; do
+
+
+          # skip systemd-sysctl symlink (/etc/sysctl.d/99-sysctl.conf -> /etc/sysctl.conf)
+          if [[ "$(readlink -f "$f")" == "/etc/sysctl.conf" ]]; then continue; fi
+
+          if [[ "$(readlink -f "$f")" == "$(readlink -f "${SYSCONFIG_FILE}")" ]]; then
+            # entries starting with kernel.dmesg_restrict in the file this remediation writes to
+            # are replaced in place below, commenting them out would make the remediation non-idempotent
+            matching_list=$(grep -P '^(?!#)(?!kernel.dmesg_restrict\b).*[\s]*kernel.dmesg_restrict.*$' $f | uniq )
+          else
+            matching_list=$(grep -P '^(?!#).*[\s]*kernel.dmesg_restrict.*$' $f | uniq )
+          fi
+          if ! test -z "$matching_list"; then
+            while IFS= read -r entry; do
+              escaped_entry=$(sed -e 's|/|\\/|g' <<< "$entry")
+              # comment out "kernel.dmesg_restrict" matches to preserve user data
+              sed -i --follow-symlinks "s/^${escaped_entry}$/# &/g" $f
+            done <<< "$matching_list"
+          fi
+        done
+
+        #
+        # Set runtime for kernel.dmesg_restrict
+        #
+        if ! /bin/false ; then
+            /sbin/sysctl -q -n -w kernel.dmesg_restrict="1"
+        fi
+
+        #
+        # If kernel.dmesg_restrict present in /etc/sysctl.conf, change value to "1"
+        #   else, add "kernel.dmesg_restrict = 1" to /etc/sysctl.conf
+        #
+
+        # Strip any search characters in the key arg so that the key can be replaced without
+        # adding any search characters to the config file.
+        stripped_key=$(sed 's/[\^=\$,;+]*//g' <<< "^kernel.dmesg_restrict")
+
+        # shellcheck disable=SC2059
+        printf -v formatted_output "%s = %s" "$stripped_key" "1"
+
+        # If the key exists, change it. Otherwise, add it to the config_file.
+        # We search for the key string followed by a word boundary (matched by \>),
+        # so if we search for 'setting', 'setting2' won't match.
+        if LC_ALL=C grep -q -m 1 -i -e "^kernel.dmesg_restrict\\>" "${SYSCONFIG_FILE}"; then
+            escaped_formatted_output=$(sed -e 's|/|\\/|g' <<< "$formatted_output")
+            LC_ALL=C sed -i --follow-symlinks "s/^kernel.dmesg_restrict\\>.*/$escaped_formatted_output/gi" "${SYSCONFIG_FILE}"
+        else
+            if [[ -s "${SYSCONFIG_FILE}" ]] && [[ -n "$(tail -c 1 -- "${SYSCONFIG_FILE}" || true)" ]]; then
+                LC_ALL=C sed -i --follow-symlinks '$a'\\ "${SYSCONFIG_FILE}"
+            fi
+            printf '%s\n' "$formatted_output" >> "${SYSCONFIG_FILE}"
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+tags:
+  - 800-53r4_high
+  - 800-53r4_moderate
+  - cis_lvl1
+  - cis_lvl2
+  - client
+  - server

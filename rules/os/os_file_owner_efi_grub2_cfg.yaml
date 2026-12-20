@@ -1,0 +1,127 @@
+id: os_file_owner_efi_grub2_cfg
+title: Verify the UEFI Boot Loader grub.cfg User Ownership
+discussion: Only root should be able to modify important boot parameters.
+references:
+  nist:
+    800-53r4:
+      - AC-6
+      - CM-6
+    cce:
+      '10':
+        - CCE-89243-0
+      '8':
+        - CCE-85913-2
+      '9':
+        - CCE-86695-4
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '10':
+      severity: medium
+      benchmarks:
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if ( rpm --quiet -q grub2-common && rpm --quiet -q kernel-core ); then
+
+        newown=""
+        if id "0" >/dev/null 2>&1; then
+          newown="0"
+        fi
+
+        if [[ -z "$newown" ]]; then
+          >&2 echo "0 is not a defined user on the system"
+        else
+        if ! stat -c "%u %U" "/boot/grub2/grub.cfg" | grep -E -w -q "0"; then
+            chown --no-dereference "$newown" /boot/grub2/grub.cfg
+        fi
+
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '8':
+      severity: medium
+      benchmarks:
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if ( rpm --quiet -q grub2-common && rpm --quiet -q kernel-core ) && [ -d /sys/firmware/efi ]; then
+
+        newown=""
+        if id "0" >/dev/null 2>&1; then
+          newown="0"
+        fi
+
+        if [[ -z "$newown" ]]; then
+          >&2 echo "0 is not a defined user on the system"
+        else
+        if ! stat -c "%u %U" "/boot/efi/EFI/redhat/grub.cfg" | grep -E -w -q "0"; then
+            chown --no-dereference "$newown" /boot/efi/EFI/redhat/grub.cfg
+        fi
+
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '9':
+      severity: medium
+      benchmarks:
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if ( rpm --quiet -q grub2-common && rpm --quiet -q kernel-core ); then
+
+        newown=""
+        if id "0" >/dev/null 2>&1; then
+          newown="0"
+        fi
+
+        if [[ -z "$newown" ]]; then
+          >&2 echo "0 is not a defined user on the system"
+        else
+        if ! stat -c "%u %U" "/boot/grub2/grub.cfg" | grep -E -w -q "0"; then
+            chown --no-dereference "$newown" /boot/grub2/grub.cfg
+        fi
+
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+tags:
+  - 800-53r4_high
+  - 800-53r4_low
+  - 800-53r4_moderate
+  - cis_lvl1
+  - cis_lvl2
+  - client
+  - server

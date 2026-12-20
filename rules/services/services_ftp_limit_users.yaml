@@ -1,0 +1,52 @@
+id: services_ftp_limit_users
+title: Limit Users Allowed FTP Access if Necessary
+discussion: Historically, the file /etc/ftpusers contained a list of users who were
+  not allowed to access the system via FTP. It was used to prevent system users such
+  as the root user from logging in via the insecure FTP protocol. However, when the
+  configuration option userlist deny=NO is set, vsftpd interprets ftpusers as the
+  set of users who are allowed to login via FTP. Since it should be possible for most
+  users to access their accounts via secure protocols, it is recommended that this
+  setting be used, so that non-anonymous FTP access can be limited to legacy users
+  who have been explicitly identified.
+references: {}
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '8':
+      severity: unknown
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix:
+        - N/A
+    '9':
+      severity: unknown
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix:
+        - N/A
+  ubuntu:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '2004':
+      severity: unknown
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix:
+        - N/A
+tags:
+  - N/A

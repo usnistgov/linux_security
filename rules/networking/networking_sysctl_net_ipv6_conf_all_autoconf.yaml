@@ -1,0 +1,290 @@
+id: networking_sysctl_net_ipv6_conf_all_autoconf
+title: Configure Auto Configuration on All IPv6 Interfaces
+discussion: An illicit router advertisement message could result in a man-in-the-middle
+  attack.
+references:
+  nist:
+    cce:
+      '10':
+        - CCE-88386-8
+      '8':
+        - CCE-84266-6
+      '9':
+        - CCE-84126-2
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '10':
+      severity: unknown
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        #
+        # Set sysctl config file which to save the desired value
+        #
+
+        SYSCONFIG_FILE='/etc/sysctl.d/net_ipv6_conf_all_autoconf.conf'
+
+
+        # Comment out any occurrences of net.ipv6.conf.all.autoconf from /etc/sysctl.d/*.conf files
+
+        for f in /etc/sysctl.d/*.conf /run/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf; do
+
+
+          # skip systemd-sysctl symlink (/etc/sysctl.d/99-sysctl.conf -> /etc/sysctl.conf)
+          if [[ "$(readlink -f "$f")" == "/etc/sysctl.conf" ]]; then continue; fi
+
+          if [[ "$(readlink -f "$f")" == "$(readlink -f "${SYSCONFIG_FILE}")" ]]; then
+            # entries starting with net.ipv6.conf.all.autoconf in the file this remediation writes to
+            # are replaced in place below, commenting them out would make the remediation non-idempotent
+            matching_list=$(grep -P '^(?!#)(?!net.ipv6.conf.all.autoconf\b).*[\s]*net.ipv6.conf.all.autoconf.*$' $f | uniq )
+          else
+            matching_list=$(grep -P '^(?!#).*[\s]*net.ipv6.conf.all.autoconf.*$' $f | uniq )
+          fi
+          if ! test -z "$matching_list"; then
+            while IFS= read -r entry; do
+              escaped_entry=$(sed -e 's|/|\\/|g' <<< "$entry")
+              # comment out "net.ipv6.conf.all.autoconf" matches to preserve user data
+              sed -i --follow-symlinks "s/^${escaped_entry}$/# &/g" $f
+            done <<< "$matching_list"
+          fi
+        done
+        sysctl_net_ipv6_conf_all_autoconf_value='0'
+
+
+        #
+        # Set runtime for net.ipv6.conf.all.autoconf
+        #
+        if ! { rpm --quiet -q kernel bootc && ! rpm --quiet -q openshift-kubelet && { [ -f "/run/.containerenv" ] || [ -f "/.containerenv" ]; }; } ; then
+            /sbin/sysctl -q -n -w net.ipv6.conf.all.autoconf="$sysctl_net_ipv6_conf_all_autoconf_value"
+        fi
+
+        #
+        # If net.ipv6.conf.all.autoconf present in /etc/sysctl.conf, change value to appropriate value
+        #   else, add "net.ipv6.conf.all.autoconf = value" to /etc/sysctl.conf
+        #
+
+        if [ -f /etc/sysctl.conf ]; then
+            sed -i "/^net.ipv6.conf.all.autoconf/d" /etc/sysctl.conf
+        fi
+
+        # Strip any search characters in the key arg so that the key can be replaced without
+        # adding any search characters to the config file.
+        stripped_key=$(sed 's/[\^=\$,;+]*//g' <<< "^net.ipv6.conf.all.autoconf")
+
+        # shellcheck disable=SC2059
+        printf -v formatted_output "%s = %s" "$stripped_key" "$sysctl_net_ipv6_conf_all_autoconf_value"
+
+        # If the key exists, change it. Otherwise, add it to the config_file.
+        # We search for the key string followed by a word boundary (matched by \>),
+        # so if we search for 'setting', 'setting2' won't match.
+        if LC_ALL=C grep -q -m 1 -i -e "^net.ipv6.conf.all.autoconf\\>" "${SYSCONFIG_FILE}"; then
+            escaped_formatted_output=$(sed -e 's|/|\\/|g' <<< "$formatted_output")
+            LC_ALL=C sed -i --follow-symlinks "s/^net.ipv6.conf.all.autoconf\\>.*/$escaped_formatted_output/gi" "${SYSCONFIG_FILE}"
+        else
+            if [[ -s "${SYSCONFIG_FILE}" ]] && [[ -n "$(tail -c 1 -- "${SYSCONFIG_FILE}" || true)" ]]; then
+                LC_ALL=C sed -i --follow-symlinks '$a'\\ "${SYSCONFIG_FILE}"
+            fi
+            cce="CCE-88386-8"
+            printf '# Per %s: Set %s in %s\n' "${cce}" "${formatted_output}" "${SYSCONFIG_FILE}" >> "${SYSCONFIG_FILE}"
+            printf '%s\n' "$formatted_output" >> "${SYSCONFIG_FILE}"
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '8':
+      severity: unknown
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        #
+        # Set sysctl config file which to save the desired value
+        #
+
+        SYSCONFIG_FILE='/etc/sysctl.d/net_ipv6_conf_all_autoconf.conf'
+
+
+        # Comment out any occurrences of net.ipv6.conf.all.autoconf from /etc/sysctl.d/*.conf files
+
+        for f in /etc/sysctl.d/*.conf /run/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf; do
+
+
+          # skip systemd-sysctl symlink (/etc/sysctl.d/99-sysctl.conf -> /etc/sysctl.conf)
+          if [[ "$(readlink -f "$f")" == "/etc/sysctl.conf" ]]; then continue; fi
+
+          if [[ "$(readlink -f "$f")" == "$(readlink -f "${SYSCONFIG_FILE}")" ]]; then
+            # entries starting with net.ipv6.conf.all.autoconf in the file this remediation writes to
+            # are replaced in place below, commenting them out would make the remediation non-idempotent
+            matching_list=$(grep -P '^(?!#)(?!net.ipv6.conf.all.autoconf\b).*[\s]*net.ipv6.conf.all.autoconf.*$' $f | uniq )
+          else
+            matching_list=$(grep -P '^(?!#).*[\s]*net.ipv6.conf.all.autoconf.*$' $f | uniq )
+          fi
+          if ! test -z "$matching_list"; then
+            while IFS= read -r entry; do
+              escaped_entry=$(sed -e 's|/|\\/|g' <<< "$entry")
+              # comment out "net.ipv6.conf.all.autoconf" matches to preserve user data
+              sed -i --follow-symlinks "s/^${escaped_entry}$/# &/g" $f
+            done <<< "$matching_list"
+          fi
+        done
+        sysctl_net_ipv6_conf_all_autoconf_value='0'
+
+
+        #
+        # Set runtime for net.ipv6.conf.all.autoconf
+        #
+        if ! { rpm --quiet -q kernel bootc && ! rpm --quiet -q openshift-kubelet && { [ -f "/run/.containerenv" ] || [ -f "/.containerenv" ]; }; } ; then
+            /sbin/sysctl -q -n -w net.ipv6.conf.all.autoconf="$sysctl_net_ipv6_conf_all_autoconf_value"
+        fi
+
+        #
+        # If net.ipv6.conf.all.autoconf present in /etc/sysctl.conf, change value to appropriate value
+        #   else, add "net.ipv6.conf.all.autoconf = value" to /etc/sysctl.conf
+        #
+
+        if [ -f /etc/sysctl.conf ]; then
+            sed -i "/^net.ipv6.conf.all.autoconf/d" /etc/sysctl.conf
+        fi
+
+        # Strip any search characters in the key arg so that the key can be replaced without
+        # adding any search characters to the config file.
+        stripped_key=$(sed 's/[\^=\$,;+]*//g' <<< "^net.ipv6.conf.all.autoconf")
+
+        # shellcheck disable=SC2059
+        printf -v formatted_output "%s = %s" "$stripped_key" "$sysctl_net_ipv6_conf_all_autoconf_value"
+
+        # If the key exists, change it. Otherwise, add it to the config_file.
+        # We search for the key string followed by a word boundary (matched by \>),
+        # so if we search for 'setting', 'setting2' won't match.
+        if LC_ALL=C grep -q -m 1 -i -e "^net.ipv6.conf.all.autoconf\\>" "${SYSCONFIG_FILE}"; then
+            escaped_formatted_output=$(sed -e 's|/|\\/|g' <<< "$formatted_output")
+            LC_ALL=C sed -i --follow-symlinks "s/^net.ipv6.conf.all.autoconf\\>.*/$escaped_formatted_output/gi" "${SYSCONFIG_FILE}"
+        else
+            if [[ -s "${SYSCONFIG_FILE}" ]] && [[ -n "$(tail -c 1 -- "${SYSCONFIG_FILE}" || true)" ]]; then
+                LC_ALL=C sed -i --follow-symlinks '$a'\\ "${SYSCONFIG_FILE}"
+            fi
+            cce="CCE-84266-6"
+            printf '# Per %s: Set %s in %s\n' "${cce}" "${formatted_output}" "${SYSCONFIG_FILE}" >> "${SYSCONFIG_FILE}"
+            printf '%s\n' "$formatted_output" >> "${SYSCONFIG_FILE}"
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '9':
+      severity: unknown
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        #
+        # Set sysctl config file which to save the desired value
+        #
+
+        SYSCONFIG_FILE='/etc/sysctl.d/net_ipv6_conf_all_autoconf.conf'
+
+
+        # Comment out any occurrences of net.ipv6.conf.all.autoconf from /etc/sysctl.d/*.conf files
+
+        for f in /etc/sysctl.d/*.conf /run/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf; do
+
+
+          # skip systemd-sysctl symlink (/etc/sysctl.d/99-sysctl.conf -> /etc/sysctl.conf)
+          if [[ "$(readlink -f "$f")" == "/etc/sysctl.conf" ]]; then continue; fi
+
+          if [[ "$(readlink -f "$f")" == "$(readlink -f "${SYSCONFIG_FILE}")" ]]; then
+            # entries starting with net.ipv6.conf.all.autoconf in the file this remediation writes to
+            # are replaced in place below, commenting them out would make the remediation non-idempotent
+            matching_list=$(grep -P '^(?!#)(?!net.ipv6.conf.all.autoconf\b).*[\s]*net.ipv6.conf.all.autoconf.*$' $f | uniq )
+          else
+            matching_list=$(grep -P '^(?!#).*[\s]*net.ipv6.conf.all.autoconf.*$' $f | uniq )
+          fi
+          if ! test -z "$matching_list"; then
+            while IFS= read -r entry; do
+              escaped_entry=$(sed -e 's|/|\\/|g' <<< "$entry")
+              # comment out "net.ipv6.conf.all.autoconf" matches to preserve user data
+              sed -i --follow-symlinks "s/^${escaped_entry}$/# &/g" $f
+            done <<< "$matching_list"
+          fi
+        done
+        sysctl_net_ipv6_conf_all_autoconf_value='0'
+
+
+        #
+        # Set runtime for net.ipv6.conf.all.autoconf
+        #
+        if ! { rpm --quiet -q kernel bootc && ! rpm --quiet -q openshift-kubelet && { [ -f "/run/.containerenv" ] || [ -f "/.containerenv" ]; }; } ; then
+            /sbin/sysctl -q -n -w net.ipv6.conf.all.autoconf="$sysctl_net_ipv6_conf_all_autoconf_value"
+        fi
+
+        #
+        # If net.ipv6.conf.all.autoconf present in /etc/sysctl.conf, change value to appropriate value
+        #   else, add "net.ipv6.conf.all.autoconf = value" to /etc/sysctl.conf
+        #
+
+        if [ -f /etc/sysctl.conf ]; then
+            sed -i "/^net.ipv6.conf.all.autoconf/d" /etc/sysctl.conf
+        fi
+
+        # Strip any search characters in the key arg so that the key can be replaced without
+        # adding any search characters to the config file.
+        stripped_key=$(sed 's/[\^=\$,;+]*//g' <<< "^net.ipv6.conf.all.autoconf")
+
+        # shellcheck disable=SC2059
+        printf -v formatted_output "%s = %s" "$stripped_key" "$sysctl_net_ipv6_conf_all_autoconf_value"
+
+        # If the key exists, change it. Otherwise, add it to the config_file.
+        # We search for the key string followed by a word boundary (matched by \>),
+        # so if we search for 'setting', 'setting2' won't match.
+        if LC_ALL=C grep -q -m 1 -i -e "^net.ipv6.conf.all.autoconf\\>" "${SYSCONFIG_FILE}"; then
+            escaped_formatted_output=$(sed -e 's|/|\\/|g' <<< "$formatted_output")
+            LC_ALL=C sed -i --follow-symlinks "s/^net.ipv6.conf.all.autoconf\\>.*/$escaped_formatted_output/gi" "${SYSCONFIG_FILE}"
+        else
+            if [[ -s "${SYSCONFIG_FILE}" ]] && [[ -n "$(tail -c 1 -- "${SYSCONFIG_FILE}" || true)" ]]; then
+                LC_ALL=C sed -i --follow-symlinks '$a'\\ "${SYSCONFIG_FILE}"
+            fi
+            cce="CCE-84126-2"
+            printf '# Per %s: Set %s in %s\n' "${cce}" "${formatted_output}" "${SYSCONFIG_FILE}" >> "${SYSCONFIG_FILE}"
+            printf '%s\n' "$formatted_output" >> "${SYSCONFIG_FILE}"
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+tags:
+  - N/A

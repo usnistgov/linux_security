@@ -1,0 +1,89 @@
+id: services_tftpd_uses_secure_mode
+title: Ensure tftp Daemon Uses Secure Mode
+discussion: |
+  Using the -s option causes the TFTP service to only serve files from the
+  given directory. Serving files from an intentionally-specified directory
+  reduces the risk of sharing files which should remain private.
+references:
+  disa:
+    cci:
+      - CCI-000366
+    srg:
+      - SRG-OS-000480-GPOS-00227
+  nist:
+    800-53r4:
+      - AC-6
+      - CM-6
+      - CM-7
+    cce:
+      '8':
+        - CCE-82434-2
+      '9':
+        - CCE-90736-0
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '8':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q tftp-server; then
+
+        var_tftpd_secure_directory='/var/lib/tftpboot'
+
+
+        if grep -q 'server_args' /etc/xinetd.d/tftp; then
+            sed -i -E "s;^([[:blank:]]*server_args[[:blank:]]+=[[:blank:]]+.*?)(-s[[:blank:]]+[[:graph:]]+)*(.*)$;\1 -s $var_tftpd_secure_directory \3;" /etc/xinetd.d/tftp
+        else
+            echo "server_args = -s $var_tftpd_secure_directory" >> /etc/xinetd.d/tftp
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '9':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q tftp-server; then
+
+        var_tftpd_secure_directory='/var/lib/tftpboot'
+
+
+        if grep -q 'server_args' /etc/xinetd.d/tftp; then
+            sed -i -E "s;^([[:blank:]]*server_args[[:blank:]]+=[[:blank:]]+.*?)(-s[[:blank:]]+[[:graph:]]+)*(.*)$;\1 -s $var_tftpd_secure_directory \3;" /etc/xinetd.d/tftp
+        else
+            echo "server_args = -s $var_tftpd_secure_directory" >> /etc/xinetd.d/tftp
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+tags:
+  - 800-53r4_high
+  - 800-53r4_low
+  - 800-53r4_moderate

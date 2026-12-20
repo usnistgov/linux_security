@@ -1,0 +1,51 @@
+id: services_snmpd_use_newer_protocol
+title: Configure SNMP Service to Use Only SNMPv3 or Newer
+discussion: |
+  Earlier versions of SNMP are considered insecure, as they potentially allow
+  unauthorized access to detailed system management information.
+references:
+  nist:
+    cce:
+      '10':
+        - CCE-87264-8
+      '8':
+        - CCE-84292-2
+      '9':
+        - CCE-87293-7
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '10':
+      severity: medium
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix:
+        - N/A
+    '8':
+      severity: medium
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix:
+        - N/A
+    '9':
+      severity: medium
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix:
+        - N/A
+tags:
+  - N/A

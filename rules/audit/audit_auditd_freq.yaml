@@ -1,0 +1,194 @@
+id: audit_auditd_freq
+title: Set number of records to cause an explicit flush to audit logs
+discussion: |
+  If option freq isn't set to 20, the flush to disk
+  may happen after higher number of records, increasing the danger
+  of audit loss.
+references:
+  disa:
+    cci:
+      - CCI-000154
+    srg:
+      - SRG-OS-000051-GPOS-00024
+    disa_stig:
+      '10':
+        - RHEL-10-500125
+      '9':
+        - RHEL-09-653095
+  nist:
+    800-53r4:
+      - CM-6
+    cce:
+      '10':
+        - CCE-87482-6
+      '8':
+        - CCE-82258-5
+      '9':
+        - CCE-83704-7
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '10':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q audit && rpm --quiet -q kernel-core; then
+
+        var_auditd_freq='20'
+
+
+
+        if [ -e "/etc/audit/auditd.conf" ] ; then
+            LC_ALL=C sed -i "/^\s*freq\s*=\s*/Id" "/etc/audit/auditd.conf"
+        else
+            touch "/etc/audit/auditd.conf"
+            chmod 0640 "/etc/audit/auditd.conf"
+        fi
+        # make sure file has newline at the end
+        sed -i -e '$a\' "/etc/audit/auditd.conf"
+
+        cp "/etc/audit/auditd.conf" "/etc/audit/auditd.conf.bak"
+        # Insert at the end of the file
+        printf '%s\n' "freq = $var_auditd_freq" >> "/etc/audit/auditd.conf"
+        # Clean up after ourselves.
+        rm "/etc/audit/auditd.conf.bak"
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '8':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q audit && rpm --quiet -q kernel-core; then
+
+        var_auditd_freq='20'
+
+
+
+        if [ -e "/etc/audit/auditd.conf" ] ; then
+            LC_ALL=C sed -i "/^\s*freq\s*=\s*/Id" "/etc/audit/auditd.conf"
+        else
+            touch "/etc/audit/auditd.conf"
+            chmod 0640 "/etc/audit/auditd.conf"
+        fi
+        # make sure file has newline at the end
+        sed -i -e '$a\' "/etc/audit/auditd.conf"
+
+        cp "/etc/audit/auditd.conf" "/etc/audit/auditd.conf.bak"
+        # Insert at the end of the file
+        printf '%s\n' "freq = $var_auditd_freq" >> "/etc/audit/auditd.conf"
+        # Clean up after ourselves.
+        rm "/etc/audit/auditd.conf.bak"
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '9':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q audit && rpm --quiet -q kernel-core; then
+
+        var_auditd_freq='20'
+
+
+
+        if [ -e "/etc/audit/auditd.conf" ] ; then
+            LC_ALL=C sed -i "/^\s*freq\s*=\s*/Id" "/etc/audit/auditd.conf"
+        else
+            touch "/etc/audit/auditd.conf"
+            chmod 0640 "/etc/audit/auditd.conf"
+        fi
+        # make sure file has newline at the end
+        sed -i -e '$a\' "/etc/audit/auditd.conf"
+
+        cp "/etc/audit/auditd.conf" "/etc/audit/auditd.conf.bak"
+        # Insert at the end of the file
+        printf '%s\n' "freq = $var_auditd_freq" >> "/etc/audit/auditd.conf"
+        # Clean up after ourselves.
+        rm "/etc/audit/auditd.conf.bak"
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+  ubuntu:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '2004':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if dpkg-query --show --showformat='${db:Status-Status}' 'auditd' 2>/dev/null | grep -q '^installed$' && dpkg-query --show --showformat='${db:Status-Status}' 'linux-base' 2>/dev/null | grep -q '^installed$'; then
+
+        if [ -e "/etc/audit/auditd.conf" ] ; then
+
+            LC_ALL=C sed -i "/^\s*freq\s*=\s*/Id" "/etc/audit/auditd.conf"
+        else
+            touch "/etc/audit/auditd.conf"
+        fi
+        # make sure file has newline at the end
+        sed -i -e '$a\' "/etc/audit/auditd.conf"
+
+        cp "/etc/audit/auditd.conf" "/etc/audit/auditd.conf.bak"
+        # Insert at the end of the file
+        printf '%s\n' "freq = 50" >> "/etc/audit/auditd.conf"
+        # Clean up after ourselves.
+        rm "/etc/audit/auditd.conf.bak"
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+tags:
+  - 800-53r4_high
+  - 800-53r4_low
+  - 800-53r4_moderate
+  - client
+  - server

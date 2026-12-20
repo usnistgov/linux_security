@@ -1,0 +1,90 @@
+id: os_mount_option_var_tmp_bind
+title: Bind Mount /var/tmp To /tmp
+discussion: |
+  Having multiple locations for temporary storage is not required. Unless absolutely
+  necessary to meet requirements, the storage location /var/tmp should be bind mounted to
+  /tmp and thus share the same protections.
+references:
+  nist:
+    800-53r4:
+      - AC-6
+      - CM-6
+      - CM-7
+      - MP-7
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '8':
+      severity: unknown
+      benchmarks:
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if ( ! ( { rpm --quiet -q kernel-core ;} && { rpm --quiet -q bootc ;} && { ! rpm --quiet -q openshift-kubelet ;} && ([ -f /run/ostree-booted ] || [ -L /ostree ]) ) && ! ( [ -f /.dockerenv ] || [ -f /run/.containerenv ] ) ) && { ( findmnt --kernel "/var/tmp" > /dev/null || findmnt --fstab "/var/tmp" > /dev/null ); }; then
+
+        # Delete particular /etc/fstab's row if /var/tmp is already configured to
+        # represent a mount point (for some device or filesystem other than /tmp)
+        if grep -q -P '.*\/var\/tmp.*' /etc/fstab
+        then
+          sed -i '/.*\/var\/tmp.*/d' /etc/fstab
+        fi
+        umount /var/tmp
+
+        # Bind-mount /var/tmp to /tmp via /etc/fstab (preserving the /etc/fstab form)
+        printf "%-24s%-24s%-8s%-32s%-3s\n" "/tmp" "/var/tmp" "none" "rw,nodev,noexec,nosuid,bind" "0 0" >> /etc/fstab
+
+        mkdir -p /var/tmp
+        chmod 1777 /var/tmp
+        mount -B /tmp /var/tmp
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '9':
+      severity: unknown
+      benchmarks:
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if ( ! ( { rpm --quiet -q kernel-core ;} && { rpm --quiet -q bootc ;} && { ! rpm --quiet -q openshift-kubelet ;} && ([ -f /run/ostree-booted ] || [ -L /ostree ]) ) && ! ( [ -f /.dockerenv ] || [ -f /run/.containerenv ] ) ) && { ( findmnt --kernel "/var/tmp" > /dev/null || findmnt --fstab "/var/tmp" > /dev/null ); }; then
+
+        # Delete particular /etc/fstab's row if /var/tmp is already configured to
+        # represent a mount point (for some device or filesystem other than /tmp)
+        if grep -q -P '.*\/var\/tmp.*' /etc/fstab
+        then
+          sed -i '/.*\/var\/tmp.*/d' /etc/fstab
+        fi
+        umount /var/tmp
+
+        # Bind-mount /var/tmp to /tmp via /etc/fstab (preserving the /etc/fstab form)
+        printf "%-24s%-24s%-8s%-32s%-3s\n" "/tmp" "/var/tmp" "none" "rw,nodev,noexec,nosuid,bind" "0 0" >> /etc/fstab
+
+        mkdir -p /var/tmp
+        chmod 1777 /var/tmp
+        mount -B /tmp /var/tmp
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+tags:
+  - 800-53r4_high
+  - 800-53r4_low
+  - 800-53r4_moderate

@@ -1,0 +1,23 @@
+id: services_use_root_squashing_all_exports
+title: Use Root-Squashing on All Exports
+discussion: |
+  If the NFS server allows root access to local file systems from remote hosts, this
+  access could be used to compromise the system.
+references: {}
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '8':
+      severity: unknown
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix:
+        - N/A
+tags:
+  - N/A

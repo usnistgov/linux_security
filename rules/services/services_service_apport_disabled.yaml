@@ -1,0 +1,129 @@
+id: services_service_apport_disabled
+title: Disable Apport Service
+discussion: |
+  The Apport service modifies the kernel
+  fs.suid_dumpable configuration at runtime which
+  prevents other hardening from being persistent. Disabling the
+  service prevents this behavior.
+references: {}
+os_specifics:
+  ubuntu:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '2004':
+      severity: unknown
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if dpkg-query --show --showformat='${db:Status-Status}' 'apport' 2>/dev/null | grep -q '^installed$'; then
+
+        SYSTEMCTL_EXEC='/usr/bin/systemctl'
+        if [[ $("$SYSTEMCTL_EXEC" is-system-running) != "offline" ]]; then
+          "$SYSTEMCTL_EXEC" stop 'apport.service'
+        fi
+        "$SYSTEMCTL_EXEC" disable 'apport.service'
+        "$SYSTEMCTL_EXEC" mask 'apport.service'
+        # Disable socket activation if we have a unit file for it
+        if "$SYSTEMCTL_EXEC" -q list-unit-files apport.socket; then
+            if [[ $("$SYSTEMCTL_EXEC" is-system-running) != "offline" ]]; then
+              "$SYSTEMCTL_EXEC" stop 'apport.socket'
+            fi
+            "$SYSTEMCTL_EXEC" mask 'apport.socket'
+        fi
+        # The service may not be running because it has been started and failed,
+        # so let's reset the state so OVAL checks pass.
+        # Service should be 'inactive', not 'failed' after reboot though.
+        "$SYSTEMCTL_EXEC" reset-failed 'apport.service' || true
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '2204':
+      severity: unknown
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if dpkg-query --show --showformat='${db:Status-Status}' 'apport' 2>/dev/null | grep -q '^installed$'; then
+
+        SYSTEMCTL_EXEC='/usr/bin/systemctl'
+        if [[ $("$SYSTEMCTL_EXEC" is-system-running) != "offline" ]]; then
+          "$SYSTEMCTL_EXEC" stop 'apport.service'
+        fi
+        "$SYSTEMCTL_EXEC" disable 'apport.service'
+        "$SYSTEMCTL_EXEC" mask 'apport.service'
+        # Disable socket activation if we have a unit file for it
+        if "$SYSTEMCTL_EXEC" -q list-unit-files apport.socket; then
+            if [[ $("$SYSTEMCTL_EXEC" is-system-running) != "offline" ]]; then
+              "$SYSTEMCTL_EXEC" stop 'apport.socket'
+            fi
+            "$SYSTEMCTL_EXEC" mask 'apport.socket'
+        fi
+        # The service may not be running because it has been started and failed,
+        # so let's reset the state so OVAL checks pass.
+        # Service should be 'inactive', not 'failed' after reboot though.
+        "$SYSTEMCTL_EXEC" reset-failed 'apport.service' || true
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '2404':
+      severity: unknown
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if dpkg-query --show --showformat='${db:Status-Status}' 'apport' 2>/dev/null | grep -q '^installed$'; then
+
+        SYSTEMCTL_EXEC='/usr/bin/systemctl'
+        if [[ $("$SYSTEMCTL_EXEC" is-system-running) != "offline" ]]; then
+          "$SYSTEMCTL_EXEC" stop 'apport.service'
+        fi
+        "$SYSTEMCTL_EXEC" disable 'apport.service'
+        "$SYSTEMCTL_EXEC" mask 'apport.service'
+        # Disable socket activation if we have a unit file for it
+        if "$SYSTEMCTL_EXEC" -q list-unit-files apport.socket; then
+            if [[ $("$SYSTEMCTL_EXEC" is-system-running) != "offline" ]]; then
+              "$SYSTEMCTL_EXEC" stop 'apport.socket'
+            fi
+            "$SYSTEMCTL_EXEC" mask 'apport.socket'
+        fi
+        # The service may not be running because it has been started and failed,
+        # so let's reset the state so OVAL checks pass.
+        # Service should be 'inactive', not 'failed' after reboot though.
+        "$SYSTEMCTL_EXEC" reset-failed 'apport.service' || true
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+tags:
+  - cis_lvl1
+  - cis_lvl2
+  - client
+  - server

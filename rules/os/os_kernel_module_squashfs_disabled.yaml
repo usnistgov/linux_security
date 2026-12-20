@@ -1,0 +1,188 @@
+id: os_kernel_module_squashfs_disabled
+title: Disable Mounting of squashfs
+discussion: |
+  Removing support for unneeded filesystem types reduces the local attack
+  surface of the system.
+references:
+  nist:
+    800-53r4:
+      - CM-6
+      - CM-7
+    cce:
+      '10':
+        - CCE-88216-7
+      '8':
+        - CCE-83498-6
+      '9':
+        - CCE-83855-7
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '10':
+      severity: low
+      benchmarks:
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        if LC_ALL=C grep -q -m 1 "^install squashfs" /etc/modprobe.d/squashfs.conf ; then
+
+           sed -i 's#^install squashfs.*#install squashfs /bin/false#g' /etc/modprobe.d/squashfs.conf
+        else
+           echo -e "\n# Disable per security requirements" >> /etc/modprobe.d/squashfs.conf
+           echo "install squashfs /bin/false" >> /etc/modprobe.d/squashfs.conf
+        fi
+
+        if ! LC_ALL=C grep -q -m 1 "^blacklist squashfs$" /etc/modprobe.d/squashfs.conf ; then
+           echo "blacklist squashfs" >> /etc/modprobe.d/squashfs.conf
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '8':
+      severity: low
+      benchmarks:
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        if LC_ALL=C grep -q -m 1 "^install squashfs" /etc/modprobe.d/squashfs.conf ; then
+
+           sed -i 's#^install squashfs.*#install squashfs /bin/false#g' /etc/modprobe.d/squashfs.conf
+        else
+           echo -e "\n# Disable per security requirements" >> /etc/modprobe.d/squashfs.conf
+           echo "install squashfs /bin/false" >> /etc/modprobe.d/squashfs.conf
+        fi
+
+        if ! LC_ALL=C grep -q -m 1 "^blacklist squashfs$" /etc/modprobe.d/squashfs.conf ; then
+           echo "blacklist squashfs" >> /etc/modprobe.d/squashfs.conf
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '9':
+      severity: low
+      benchmarks:
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        if LC_ALL=C grep -q -m 1 "^install squashfs" /etc/modprobe.d/squashfs.conf ; then
+
+           sed -i 's#^install squashfs.*#install squashfs /bin/false#g' /etc/modprobe.d/squashfs.conf
+        else
+           echo -e "\n# Disable per security requirements" >> /etc/modprobe.d/squashfs.conf
+           echo "install squashfs /bin/false" >> /etc/modprobe.d/squashfs.conf
+        fi
+
+        if ! LC_ALL=C grep -q -m 1 "^blacklist squashfs$" /etc/modprobe.d/squashfs.conf ; then
+           echo "blacklist squashfs" >> /etc/modprobe.d/squashfs.conf
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+  ubuntu:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '2204':
+      severity: low
+      benchmarks:
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if dpkg-query --show --showformat='${db:Status-Status}' 'linux-base' 2>/dev/null | grep -q '^installed$'; then
+
+        if LC_ALL=C grep -q -m 1 "^install squashfs" /etc/modprobe.d/squashfs.conf ; then
+
+           sed -i 's#^install squashfs.*#install squashfs /bin/false#g' /etc/modprobe.d/squashfs.conf
+        else
+           echo -e "\n# Disable per security requirements" >> /etc/modprobe.d/squashfs.conf
+           echo "install squashfs /bin/false" >> /etc/modprobe.d/squashfs.conf
+        fi
+
+        if ! LC_ALL=C grep -q -m 1 "^blacklist squashfs$" /etc/modprobe.d/squashfs.conf ; then
+           echo "blacklist squashfs" >> /etc/modprobe.d/squashfs.conf
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '2404':
+      severity: low
+      benchmarks:
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if dpkg-query --show --showformat='${db:Status-Status}' 'linux-base' 2>/dev/null | grep -q '^installed$'; then
+
+        if LC_ALL=C grep -q -m 1 "^install squashfs" /etc/modprobe.d/squashfs.conf ; then
+
+           sed -i 's#^install squashfs.*#install squashfs /bin/false#g' /etc/modprobe.d/squashfs.conf
+        else
+           echo -e "\n# Disable per security requirements" >> /etc/modprobe.d/squashfs.conf
+           echo "install squashfs /bin/false" >> /etc/modprobe.d/squashfs.conf
+        fi
+
+        if ! LC_ALL=C grep -q -m 1 "^blacklist squashfs$" /etc/modprobe.d/squashfs.conf ; then
+           echo "blacklist squashfs" >> /etc/modprobe.d/squashfs.conf
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+tags:
+  - 800-53r4_high
+  - 800-53r4_low
+  - 800-53r4_moderate
+  - cis_lvl2
+  - client
+  - server

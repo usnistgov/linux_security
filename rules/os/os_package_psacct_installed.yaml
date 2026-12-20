@@ -1,0 +1,41 @@
+id: os_package_psacct_installed
+title: Install the psacct package
+discussion: |
+  The psacct service can provide administrators a convenient
+  view into some user activities. However, it should be noted that the auditing
+  system and its audit records provide more authoritative and comprehensive
+  records.
+references:
+  nist:
+    800-53r4:
+      - AU-12
+      - CM-6
+    cce:
+      '8':
+        - CCE-82404-5
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '8':
+      severity: low
+      benchmarks:
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+
+        if ! rpm -q --quiet "psacct" ; then
+            yum install -y "psacct"
+        fi
+
+        ---
+tags:
+  - 800-53r4_high
+  - 800-53r4_low
+  - 800-53r4_moderate

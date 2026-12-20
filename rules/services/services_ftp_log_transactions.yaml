@@ -1,0 +1,24 @@
+id: services_ftp_log_transactions
+title: Enable Logging of All FTP Transactions
+discussion: |
+  To trace malicious activity facilitated by the FTP service, it must be configured to ensure that all commands sent to
+  the FTP server are logged using the verbose vsftpd log
+  format. The default vsftpd log file is /var/log/vsftpd.log.
+references: {}
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '8':
+      severity: unknown
+      benchmarks:
+        - N/A
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix:
+        - N/A
+tags:
+  - N/A

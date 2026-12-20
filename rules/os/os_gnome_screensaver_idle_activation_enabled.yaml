@@ -1,0 +1,266 @@
+id: os_gnome_screensaver_idle_activation_enabled
+title: Enable GNOME3 Screensaver Idle Activation
+discussion: |
+  A session time-out lock is a temporary action taken when a user stops work and moves away from the immediate
+  physical vicinity of the information system but does not logout because of the temporary nature of the absence.
+  Rather than relying on the user to manually lock their operating system session prior to vacating the vicinity,
+  GNOME desktops can be configured to identify when a user's session has idled and take action to initiate the
+  session lock.
+
+
+  Enabling idle activation of the screensaver ensures the screensaver will
+  be activated after the idle delay.  Applications requiring continuous,
+  real-time screen display (such as network management products) require the
+  login session does not have administrator rights and the display station is located in a
+  controlled-access area.
+references:
+  disa:
+    cci:
+      - CCI-000057
+    srg:
+      - SRG-OS-000029-GPOS-00010
+  nist:
+    800-53r4:
+      - AC-11
+      - CM-6
+    cce:
+      '10':
+        - CCE-89964-1
+      '8':
+        - CCE-80774-3
+      '9':
+        - CCE-87755-5
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '10':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q gdm; then
+
+        # Check for setting in any of the DConf db directories
+        # If files contain ibus or distro, ignore them.
+        # The assignment assumes that individual filenames don't contain :
+        readarray -t SETTINGSFILES < <(grep -r "\\[org/gnome/desktop/screensaver\\]" "/etc/dconf/db/" \
+                                        | grep -v 'distro\|ibus\|local.d' | cut -d":" -f1)
+        DCONFFILE="/etc/dconf/db/local.d/00-security-settings"
+        DBDIR="/etc/dconf/db/local.d"
+
+        mkdir -p "${DBDIR}"
+        chmod 0755 "${DBDIR}"
+
+        # Comment out the configurations in databases different from the target one
+        if [ "${#SETTINGSFILES[@]}" -ne 0 ]
+        then
+            if grep -q "^\\s*idle-activation-enabled\\s*=" "${SETTINGSFILES[@]}"
+            then
+
+                sed -Ei "s/(^\s*)idle-activation-enabled(\s*=)/#\1idle-activation-enabled\2/g" "${SETTINGSFILES[@]}"
+            fi
+        fi
+
+        [ ! -z "${DCONFFILE}" ] && echo "" >> "${DCONFFILE}"
+        if ! grep -q "\\[org/gnome/desktop/screensaver\\]" "${DCONFFILE}"
+        then
+            printf '%s\n' "[org/gnome/desktop/screensaver]" >> ${DCONFFILE}
+        fi
+
+        escaped_value="$(sed -e 's/\\/\\\\/g' <<< "true")"
+        if grep -q "^\\s*idle-activation-enabled\\s*=" "${DCONFFILE}"
+        then
+                sed -i "s/\\s*idle-activation-enabled\\s*=\\s*.*/idle-activation-enabled=${escaped_value}/g" "${DCONFFILE}"
+            else
+                sed -i "\\|\\[org/gnome/desktop/screensaver\\]|a\\idle-activation-enabled=${escaped_value}" "${DCONFFILE}"
+        fi
+        dconf update
+        # Check for setting in any of the DConf db directories
+        LOCKFILES=$(grep -r "^/org/gnome/desktop/screensaver/idle-activation-enabled$" "/etc/dconf/db/" \
+                    | grep -v 'distro\|ibus\|local.d' | grep ":" | cut -d":" -f1)
+        LOCKSFOLDER="/etc/dconf/db/local.d/locks"
+
+        mkdir -p "${LOCKSFOLDER}"
+        chmod 0755 "${LOCKSFOLDER}"
+
+        # Comment out the configurations in databases different from the target one
+        if [[ ! -z "${LOCKFILES}" ]]
+        then
+            sed -i -E "s|^/org/gnome/desktop/screensaver/idle-activation-enabled$|#&|" "${LOCKFILES[@]}"
+        fi
+
+        if ! grep -qr "^/org/gnome/desktop/screensaver/idle-activation-enabled$" /etc/dconf/db/local.d/
+        then
+            echo "/org/gnome/desktop/screensaver/idle-activation-enabled" >> "/etc/dconf/db/local.d/locks/00-security-settings-lock"
+        fi
+        dconf update
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '8':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q gdm; then
+
+        # Check for setting in any of the DConf db directories
+        # If files contain ibus or distro, ignore them.
+        # The assignment assumes that individual filenames don't contain :
+        readarray -t SETTINGSFILES < <(grep -r "\\[org/gnome/desktop/screensaver\\]" "/etc/dconf/db/" \
+                                        | grep -v 'distro\|ibus\|local.d' | cut -d":" -f1)
+        DCONFFILE="/etc/dconf/db/local.d/00-security-settings"
+        DBDIR="/etc/dconf/db/local.d"
+
+        mkdir -p "${DBDIR}"
+        chmod 0755 "${DBDIR}"
+
+        # Comment out the configurations in databases different from the target one
+        if [ "${#SETTINGSFILES[@]}" -ne 0 ]
+        then
+            if grep -q "^\\s*idle-activation-enabled\\s*=" "${SETTINGSFILES[@]}"
+            then
+
+                sed -Ei "s/(^\s*)idle-activation-enabled(\s*=)/#\1idle-activation-enabled\2/g" "${SETTINGSFILES[@]}"
+            fi
+        fi
+
+        [ ! -z "${DCONFFILE}" ] && echo "" >> "${DCONFFILE}"
+        if ! grep -q "\\[org/gnome/desktop/screensaver\\]" "${DCONFFILE}"
+        then
+            printf '%s\n' "[org/gnome/desktop/screensaver]" >> ${DCONFFILE}
+        fi
+
+        escaped_value="$(sed -e 's/\\/\\\\/g' <<< "true")"
+        if grep -q "^\\s*idle-activation-enabled\\s*=" "${DCONFFILE}"
+        then
+                sed -i "s/\\s*idle-activation-enabled\\s*=\\s*.*/idle-activation-enabled=${escaped_value}/g" "${DCONFFILE}"
+            else
+                sed -i "\\|\\[org/gnome/desktop/screensaver\\]|a\\idle-activation-enabled=${escaped_value}" "${DCONFFILE}"
+        fi
+        dconf update
+        # Check for setting in any of the DConf db directories
+        LOCKFILES=$(grep -r "^/org/gnome/desktop/screensaver/idle-activation-enabled$" "/etc/dconf/db/" \
+                    | grep -v 'distro\|ibus\|local.d' | grep ":" | cut -d":" -f1)
+        LOCKSFOLDER="/etc/dconf/db/local.d/locks"
+
+        mkdir -p "${LOCKSFOLDER}"
+        chmod 0755 "${LOCKSFOLDER}"
+
+        # Comment out the configurations in databases different from the target one
+        if [[ ! -z "${LOCKFILES}" ]]
+        then
+            sed -i -E "s|^/org/gnome/desktop/screensaver/idle-activation-enabled$|#&|" "${LOCKFILES[@]}"
+        fi
+
+        if ! grep -qr "^/org/gnome/desktop/screensaver/idle-activation-enabled$" /etc/dconf/db/local.d/
+        then
+            echo "/org/gnome/desktop/screensaver/idle-activation-enabled" >> "/etc/dconf/db/local.d/locks/00-security-settings-lock"
+        fi
+        dconf update
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '9':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q gdm; then
+
+        # Check for setting in any of the DConf db directories
+        # If files contain ibus or distro, ignore them.
+        # The assignment assumes that individual filenames don't contain :
+        readarray -t SETTINGSFILES < <(grep -r "\\[org/gnome/desktop/screensaver\\]" "/etc/dconf/db/" \
+                                        | grep -v 'distro\|ibus\|local.d' | cut -d":" -f1)
+        DCONFFILE="/etc/dconf/db/local.d/00-security-settings"
+        DBDIR="/etc/dconf/db/local.d"
+
+        mkdir -p "${DBDIR}"
+        chmod 0755 "${DBDIR}"
+
+        # Comment out the configurations in databases different from the target one
+        if [ "${#SETTINGSFILES[@]}" -ne 0 ]
+        then
+            if grep -q "^\\s*idle-activation-enabled\\s*=" "${SETTINGSFILES[@]}"
+            then
+
+                sed -Ei "s/(^\s*)idle-activation-enabled(\s*=)/#\1idle-activation-enabled\2/g" "${SETTINGSFILES[@]}"
+            fi
+        fi
+
+        [ ! -z "${DCONFFILE}" ] && echo "" >> "${DCONFFILE}"
+        if ! grep -q "\\[org/gnome/desktop/screensaver\\]" "${DCONFFILE}"
+        then
+            printf '%s\n' "[org/gnome/desktop/screensaver]" >> ${DCONFFILE}
+        fi
+
+        escaped_value="$(sed -e 's/\\/\\\\/g' <<< "true")"
+        if grep -q "^\\s*idle-activation-enabled\\s*=" "${DCONFFILE}"
+        then
+                sed -i "s/\\s*idle-activation-enabled\\s*=\\s*.*/idle-activation-enabled=${escaped_value}/g" "${DCONFFILE}"
+            else
+                sed -i "\\|\\[org/gnome/desktop/screensaver\\]|a\\idle-activation-enabled=${escaped_value}" "${DCONFFILE}"
+        fi
+        dconf update
+        # Check for setting in any of the DConf db directories
+        LOCKFILES=$(grep -r "^/org/gnome/desktop/screensaver/idle-activation-enabled$" "/etc/dconf/db/" \
+                    | grep -v 'distro\|ibus\|local.d' | grep ":" | cut -d":" -f1)
+        LOCKSFOLDER="/etc/dconf/db/local.d/locks"
+
+        mkdir -p "${LOCKSFOLDER}"
+        chmod 0755 "${LOCKSFOLDER}"
+
+        # Comment out the configurations in databases different from the target one
+        if [[ ! -z "${LOCKFILES}" ]]
+        then
+            sed -i -E "s|^/org/gnome/desktop/screensaver/idle-activation-enabled$|#&|" "${LOCKFILES[@]}"
+        fi
+
+        if ! grep -qr "^/org/gnome/desktop/screensaver/idle-activation-enabled$" /etc/dconf/db/local.d/
+        then
+            echo "/org/gnome/desktop/screensaver/idle-activation-enabled" >> "/etc/dconf/db/local.d/locks/00-security-settings-lock"
+        fi
+        dconf update
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+tags:
+  - 800-53r4_high
+  - 800-53r4_low
+  - 800-53r4_moderate

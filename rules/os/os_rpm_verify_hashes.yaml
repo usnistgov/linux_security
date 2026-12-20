@@ -1,0 +1,129 @@
+id: os_rpm_verify_hashes
+title: Verify File Hashes with RPM
+discussion: |
+  The hashes of important files like system executables should match the
+  information given by the RPM database. Executables with erroneous hashes could
+  be a sign of nefarious activity on the system.
+references:
+  disa:
+    cci:
+      - CCI-000366
+    srg:
+      - SRG-OS-000480-GPOS-00227
+  nist:
+    800-53r4:
+      - AU-9
+      - CM-6
+      - SI-7
+    cce:
+      '10':
+        - CCE-89944-3
+      '8':
+        - CCE-80857-6
+      '9':
+        - CCE-90841-8
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '10':
+      severity: high
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if ! ( { rpm --quiet -q kernel-core ;} && { rpm --quiet -q bootc ;} && { ! rpm --quiet -q openshift-kubelet ;} && ([ -f /run/ostree-booted ] || [ -L /ostree ]) ); then
+
+        # Find which files have incorrect hash (not in /etc, because of the system related config files) and then get files names
+        files_with_incorrect_hash="$(rpm -Va --noconfig | grep -E '^..5' | awk '{print $NF}' )"
+
+        if [ -n "$files_with_incorrect_hash" ]; then
+            # From files names get package names and change newline to space, because rpm writes each package to new line
+            packages_to_reinstall="$(rpm -qf $files_with_incorrect_hash | tr '\n' ' ')"
+
+
+            dnf reinstall -y $packages_to_reinstall
+
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '8':
+      severity: high
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if ! ( { rpm --quiet -q kernel-core ;} && { rpm --quiet -q bootc ;} && { ! rpm --quiet -q openshift-kubelet ;} && ([ -f /run/ostree-booted ] || [ -L /ostree ]) ); then
+
+        # Find which files have incorrect hash (not in /etc, because of the system related config files) and then get files names
+        files_with_incorrect_hash="$(rpm -Va --noconfig | grep -E '^..5' | awk '{print $NF}' )"
+
+        if [ -n "$files_with_incorrect_hash" ]; then
+            # From files names get package names and change newline to space, because rpm writes each package to new line
+            packages_to_reinstall="$(rpm -qf $files_with_incorrect_hash | tr '\n' ' ')"
+
+
+            yum reinstall -y $packages_to_reinstall
+
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '9':
+      severity: high
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if ! ( { rpm --quiet -q kernel-core ;} && { rpm --quiet -q bootc ;} && { ! rpm --quiet -q openshift-kubelet ;} && ([ -f /run/ostree-booted ] || [ -L /ostree ]) ); then
+
+        # Find which files have incorrect hash (not in /etc, because of the system related config files) and then get files names
+        files_with_incorrect_hash="$(rpm -Va --noconfig | grep -E '^..5' | awk '{print $NF}' )"
+
+        if [ -n "$files_with_incorrect_hash" ]; then
+            # From files names get package names and change newline to space, because rpm writes each package to new line
+            packages_to_reinstall="$(rpm -qf $files_with_incorrect_hash | tr '\n' ' ')"
+
+
+            dnf reinstall -y $packages_to_reinstall
+
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+tags:
+  - 800-53r4_high
+  - 800-53r4_low
+  - 800-53r4_moderate

@@ -1,0 +1,542 @@
+id: pwpolicy_failed_pw_attempts_silent
+title: Do Not Show System Messages When Unsuccessful Logon Attempts Occur
+discussion: |
+  The pam_faillock module without the silent option will leak information about the existence or
+  non-existence of a user account in the system because the failures are not recorded for unknown
+  users. The message about the user account being locked is never displayed for non-existing user
+  accounts allowing the adversary to infer that a particular account exists or not on the system.
+references:
+  disa:
+    cci:
+      - CCI-000044
+      - CCI-002238
+    srg:
+      - SRG-OS-000021-GPOS-00005
+      - SRG-OS-000329-GPOS-00128
+    disa_stig:
+      '8':
+        - RHEL-08-020018
+        - RHEL-08-020019
+      '2004':
+        - UBTU-20-010072
+      '2204':
+        - UBTU-22-411045
+      '2404':
+        - UBTU-24-200610
+  nist:
+    cce:
+      '8':
+        - CCE-87096-4
+      '9':
+        - CCE-87097-2
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '8':
+      severity: medium
+      benchmarks:
+        - disa_stig
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core && { rpm --quiet -q pam; }; then
+
+        if [ -f /usr/bin/authselect ]; then
+            if ! authselect check; then
+        echo "
+        authselect integrity check failed. Remediation aborted!
+        This remediation could not be applied because an authselect profile was not selected or the selected profile is not intact.
+        It is not recommended to manually edit the PAM files when authselect tool is available.
+        In cases where the default authselect profile does not cover a specific demand, a custom authselect profile is recommended."
+        exit 1
+        fi
+        authselect enable-feature with-faillock
+
+        authselect apply-changes -b
+        else
+
+        AUTH_FILES=("/etc/pam.d/system-auth" "/etc/pam.d/password-auth")
+        for pam_file in "${AUTH_FILES[@]}"
+        do
+            if ! grep -qE '^\s*auth\s+required\s+pam_faillock\.so\s+(preauth silent|authfail).*$' "$pam_file" ; then
+                sed -i --follow-symlinks '/^auth.*sufficient.*pam_unix\.so.*/i auth        required      pam_faillock.so preauth silent' "$pam_file"
+                sed -i --follow-symlinks '/^auth.*required.*pam_deny\.so.*/i auth        required      pam_faillock.so authfail' "$pam_file"
+                sed -i --follow-symlinks '/^account.*required.*pam_unix\.so.*/i account     required      pam_faillock.so' "$pam_file"
+            fi
+            sed -Ei 's/(auth.*)(\[default=die\])(.*pam_faillock\.so)/\1required     \3/g' "$pam_file"
+        done
+
+        fi
+
+        AUTH_FILES=("/etc/pam.d/system-auth" "/etc/pam.d/password-auth")
+        SKIP_FAILLOCK_CHECK=false
+
+        FAILLOCK_CONF="/etc/security/faillock.conf"
+        if [ -f $FAILLOCK_CONF ] || [ "$SKIP_FAILLOCK_CHECK" = "true" ]; then
+            regex="^\s*silent"
+            line="silent"
+            if ! grep -q $regex $FAILLOCK_CONF; then
+                echo $line >> $FAILLOCK_CONF
+            fi
+
+            for pam_file in "${AUTH_FILES[@]}"
+            do
+                if [ -e "$pam_file" ] ; then
+                    PAM_FILE_PATH="$pam_file"
+                    if [ -f /usr/bin/authselect ]; then
+
+                        if ! authselect check; then
+                        echo "
+                        authselect integrity check failed. Remediation aborted!
+                        This remediation could not be applied because an authselect profile was not selected or the selected profile is not intact.
+                        It is not recommended to manually edit the PAM files when authselect tool is available.
+                        In cases where the default authselect profile does not cover a specific demand, a custom authselect profile is recommended."
+                        exit 1
+                        fi
+
+                        CURRENT_PROFILE=$(authselect current -r | awk '{ print $1 }')
+                        # If not already in use, a custom profile is created preserving the enabled features.
+                        if [[ ! $CURRENT_PROFILE == custom/* ]]; then
+                            ENABLED_FEATURES=$(authselect current | tail -n+3 | awk '{ print $2 }')
+                            # The "local" profile does not contain essential security features required by multiple Benchmarks.
+                            # If currently used, it is replaced by "sssd", which is the best option in this case.
+                            if [[ $CURRENT_PROFILE == local ]]; then
+                                CURRENT_PROFILE="sssd"
+                            fi
+                            authselect create-profile hardening -b $CURRENT_PROFILE
+                            CURRENT_PROFILE="custom/hardening"
+
+                            authselect apply-changes -b --backup=before-hardening-custom-profile
+                            authselect select $CURRENT_PROFILE $ENABLED_FEATURES
+
+                            authselect apply-changes -b --backup=after-hardening-custom-profile
+                        fi
+                        PAM_FILE_NAME=$(basename "$pam_file")
+                        PAM_FILE_PATH="/etc/authselect/$CURRENT_PROFILE/$PAM_FILE_NAME"
+
+                        authselect apply-changes -b
+                    fi
+
+                if grep -qP "^\s*auth\s.*\bpam_faillock.so\s.*\bsilent\b" "$PAM_FILE_PATH"; then
+                    sed -i -E --follow-symlinks "s/(.*auth.*pam_faillock.so.*)\bsilent\b=?[[:alnum:]]*(.*)/\1\2/g" "$PAM_FILE_PATH"
+                fi
+                    if [ -f /usr/bin/authselect ]; then
+
+                        authselect apply-changes -b
+                    fi
+                else
+                    echo "$pam_file was not found" >&2
+                fi
+            done
+
+        else
+            for pam_file in "${AUTH_FILES[@]}"
+            do
+                if ! grep -qE '^\s*auth.*pam_faillock\.so\s+(preauth|authfail).*silent' "$pam_file"; then
+                    sed -i --follow-symlinks '/^auth.*required.*pam_faillock\.so.*preauth.*/ s/$/ silent/' "$pam_file"
+                fi
+            done
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '9':
+      severity: medium
+      benchmarks:
+        - disa_stig
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core && { rpm --quiet -q pam; }; then
+
+        if [ -f /usr/bin/authselect ]; then
+            if ! authselect check; then
+        echo "
+        authselect integrity check failed. Remediation aborted!
+        This remediation could not be applied because an authselect profile was not selected or the selected profile is not intact.
+        It is not recommended to manually edit the PAM files when authselect tool is available.
+        In cases where the default authselect profile does not cover a specific demand, a custom authselect profile is recommended."
+        exit 1
+        fi
+        authselect enable-feature with-faillock
+
+        authselect apply-changes -b
+        else
+
+        AUTH_FILES=("/etc/pam.d/system-auth" "/etc/pam.d/password-auth")
+        for pam_file in "${AUTH_FILES[@]}"
+        do
+            if ! grep -qE '^\s*auth\s+required\s+pam_faillock\.so\s+(preauth silent|authfail).*$' "$pam_file" ; then
+                sed -i --follow-symlinks '/^auth.*sufficient.*pam_unix\.so.*/i auth        required      pam_faillock.so preauth silent' "$pam_file"
+                sed -i --follow-symlinks '/^auth.*required.*pam_deny\.so.*/i auth        required      pam_faillock.so authfail' "$pam_file"
+                sed -i --follow-symlinks '/^account.*required.*pam_unix\.so.*/i account     required      pam_faillock.so' "$pam_file"
+            fi
+            sed -Ei 's/(auth.*)(\[default=die\])(.*pam_faillock\.so)/\1required     \3/g' "$pam_file"
+        done
+
+        fi
+
+        AUTH_FILES=("/etc/pam.d/system-auth" "/etc/pam.d/password-auth")
+        SKIP_FAILLOCK_CHECK=false
+
+        FAILLOCK_CONF="/etc/security/faillock.conf"
+        if [ -f $FAILLOCK_CONF ] || [ "$SKIP_FAILLOCK_CHECK" = "true" ]; then
+            regex="^\s*silent"
+            line="silent"
+            if ! grep -q $regex $FAILLOCK_CONF; then
+                echo $line >> $FAILLOCK_CONF
+            fi
+
+            for pam_file in "${AUTH_FILES[@]}"
+            do
+                if [ -e "$pam_file" ] ; then
+                    PAM_FILE_PATH="$pam_file"
+                    if [ -f /usr/bin/authselect ]; then
+
+                        if ! authselect check; then
+                        echo "
+                        authselect integrity check failed. Remediation aborted!
+                        This remediation could not be applied because an authselect profile was not selected or the selected profile is not intact.
+                        It is not recommended to manually edit the PAM files when authselect tool is available.
+                        In cases where the default authselect profile does not cover a specific demand, a custom authselect profile is recommended."
+                        exit 1
+                        fi
+
+                        CURRENT_PROFILE=$(authselect current -r | awk '{ print $1 }')
+                        # If not already in use, a custom profile is created preserving the enabled features.
+                        if [[ ! $CURRENT_PROFILE == custom/* ]]; then
+                            ENABLED_FEATURES=$(authselect current | tail -n+3 | awk '{ print $2 }')
+                            # The "local" profile does not contain essential security features required by multiple Benchmarks.
+                            # If currently used, it is replaced by "sssd", which is the best option in this case.
+                            if [[ $CURRENT_PROFILE == local ]]; then
+                                CURRENT_PROFILE="sssd"
+                            fi
+                            authselect create-profile hardening -b $CURRENT_PROFILE
+                            CURRENT_PROFILE="custom/hardening"
+
+                            authselect apply-changes -b --backup=before-hardening-custom-profile
+                            authselect select $CURRENT_PROFILE $ENABLED_FEATURES
+
+                            authselect apply-changes -b --backup=after-hardening-custom-profile
+                        fi
+                        PAM_FILE_NAME=$(basename "$pam_file")
+                        PAM_FILE_PATH="/etc/authselect/$CURRENT_PROFILE/$PAM_FILE_NAME"
+
+                        authselect apply-changes -b
+                    fi
+
+                if grep -qP "^\s*auth\s.*\bpam_faillock.so\s.*\bsilent\b" "$PAM_FILE_PATH"; then
+                    sed -i -E --follow-symlinks "s/(.*auth.*pam_faillock.so.*)\bsilent\b=?[[:alnum:]]*(.*)/\1\2/g" "$PAM_FILE_PATH"
+                fi
+                    if [ -f /usr/bin/authselect ]; then
+
+                        authselect apply-changes -b
+                    fi
+                else
+                    echo "$pam_file was not found" >&2
+                fi
+            done
+
+        else
+            for pam_file in "${AUTH_FILES[@]}"
+            do
+                if ! grep -qE '^\s*auth.*pam_faillock\.so\s+(preauth|authfail).*silent' "$pam_file"; then
+                    sed -i --follow-symlinks '/^auth.*required.*pam_faillock\.so.*preauth.*/ s/$/ silent/' "$pam_file"
+                fi
+            done
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+  ubuntu:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '2004':
+      severity: medium
+      benchmarks:
+        - disa_stig
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if dpkg-query --show --showformat='${db:Status-Status}' 'libpam-runtime' 2>/dev/null | grep -q '^installed$'; then
+
+        if [ -f /usr/bin/authselect ]; then
+            if ! authselect check; then
+        echo "
+        authselect integrity check failed. Remediation aborted!
+        This remediation could not be applied because an authselect profile was not selected or the selected profile is not intact.
+        It is not recommended to manually edit the PAM files when authselect tool is available.
+        In cases where the default authselect profile does not cover a specific demand, a custom authselect profile is recommended."
+        exit 1
+        fi
+        authselect enable-feature with-faillock
+
+        authselect apply-changes -b
+        else
+
+        conf_name=cac_faillock
+
+        if [ ! -f /usr/share/pam-configs/"$conf_name" ]; then
+            cat << EOF > /usr/share/pam-configs/"$conf_name"
+        Name: Enable pam_faillock to deny access
+        Default: yes
+        Conflicts: faillock
+        Priority: 0
+        Auth-Type: Primary
+        Auth:
+            [default=die]                   pam_faillock.so authfail
+        EOF
+        fi
+
+        if [ ! -f /usr/share/pam-configs/"$conf_name"_notify ]; then
+            cat << EOF > /usr/share/pam-configs/"$conf_name"_notify
+        Name: Notify of failed login attempts and reset count upon success
+        Default: yes
+        Conflicts: faillock_notify
+        Priority: 1025
+        Auth-Type: Primary
+        Auth:
+            requisite                       pam_faillock.so preauth
+        Account-Type: Primary
+        Account:
+            required                        pam_faillock.so
+        EOF
+        fi
+
+        DEBIAN_FRONTEND=noninteractive pam-auth-update
+
+
+        fi
+
+
+
+        AUTH_FILES=("/etc/pam.d/common-auth")
+        SKIP_FAILLOCK_CHECK=true
+
+        FAILLOCK_CONF="/etc/security/faillock.conf"
+        if [ -f $FAILLOCK_CONF ] || [ "$SKIP_FAILLOCK_CHECK" = "true" ]; then
+            regex="^\s*silent"
+            line="silent"
+            if ! grep -q $regex $FAILLOCK_CONF; then
+                echo $line >> $FAILLOCK_CONF
+            fi
+
+        else
+            for pam_file in "${AUTH_FILES[@]}"
+            do
+                if ! grep -qE '^\s*auth.*pam_faillock\.so (preauth|authfail).*silent' "$pam_file"; then
+                    sed -i --follow-symlinks '/^auth.*required.*pam_faillock\.so.*preauth.*silent.*/ s/$/ silent/' "$pam_file"
+                fi
+            done
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '2204':
+      severity: medium
+      benchmarks:
+        - disa_stig
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if dpkg-query --show --showformat='${db:Status-Status}' 'linux-base' 2>/dev/null | grep -q '^installed$' && { dpkg-query --show --showformat='${db:Status-Status}' 'libpam-runtime' 2>/dev/null | grep -q '^installed$'; }; then
+
+        if [ -f /usr/bin/authselect ]; then
+            if ! authselect check; then
+        echo "
+        authselect integrity check failed. Remediation aborted!
+        This remediation could not be applied because an authselect profile was not selected or the selected profile is not intact.
+        It is not recommended to manually edit the PAM files when authselect tool is available.
+        In cases where the default authselect profile does not cover a specific demand, a custom authselect profile is recommended."
+        exit 1
+        fi
+        authselect enable-feature with-faillock
+
+        authselect apply-changes -b
+        else
+
+        conf_name=cac_faillock
+
+        if [ ! -f /usr/share/pam-configs/"$conf_name" ]; then
+            cat << EOF > /usr/share/pam-configs/"$conf_name"
+        Name: Enable pam_faillock to deny access
+        Default: yes
+        Conflicts: faillock
+        Priority: 0
+        Auth-Type: Primary
+        Auth:
+            [default=die]                   pam_faillock.so authfail
+        EOF
+            chmod 0644 /usr/share/pam-configs/"$conf_name"
+        fi
+
+        if [ ! -f /usr/share/pam-configs/"$conf_name"_notify ]; then
+            cat << EOF > /usr/share/pam-configs/"$conf_name"_notify
+        Name: Notify of failed login attempts and reset count upon success
+        Default: yes
+        Conflicts: faillock_notify
+        Priority: 1025
+        Auth-Type: Primary
+        Auth:
+            requisite                       pam_faillock.so preauth
+        Account-Type: Primary
+        Account:
+            required                        pam_faillock.so
+        EOF
+            chmod 0644 /usr/share/pam-configs/"$conf_name"_notify
+        fi
+
+        DEBIAN_FRONTEND=noninteractive pam-auth-update
+
+
+        fi
+
+        AUTH_FILES=("/etc/pam.d/common-auth")
+        SKIP_FAILLOCK_CHECK=true
+
+        FAILLOCK_CONF="/etc/security/faillock.conf"
+        if [ -f $FAILLOCK_CONF ] || [ "$SKIP_FAILLOCK_CHECK" = "true" ]; then
+            regex="^\s*silent"
+            line="silent"
+            if ! grep -q $regex $FAILLOCK_CONF; then
+                echo $line >> $FAILLOCK_CONF
+            fi
+
+        else
+            for pam_file in "${AUTH_FILES[@]}"
+            do
+                if ! grep -qE '^\s*auth.*pam_faillock\.so\s+(preauth|authfail).*silent' "$pam_file"; then
+                    sed -i --follow-symlinks '/^auth.*required.*pam_faillock\.so.*preauth.*/ s/$/ silent/' "$pam_file"
+                fi
+            done
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '2404':
+      severity: medium
+      benchmarks:
+        - disa_stig
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if dpkg-query --show --showformat='${db:Status-Status}' 'linux-base' 2>/dev/null | grep -q '^installed$' && { dpkg-query --show --showformat='${db:Status-Status}' 'libpam-runtime' 2>/dev/null | grep -q '^installed$'; }; then
+
+        if [ -f /usr/bin/authselect ]; then
+            if ! authselect check; then
+        echo "
+        authselect integrity check failed. Remediation aborted!
+        This remediation could not be applied because an authselect profile was not selected or the selected profile is not intact.
+        It is not recommended to manually edit the PAM files when authselect tool is available.
+        In cases where the default authselect profile does not cover a specific demand, a custom authselect profile is recommended."
+        exit 1
+        fi
+        authselect enable-feature with-faillock
+
+        authselect apply-changes -b
+        else
+
+        conf_name=cac_faillock
+
+        if [ ! -f /usr/share/pam-configs/"$conf_name" ]; then
+            cat << EOF > /usr/share/pam-configs/"$conf_name"
+        Name: Enable pam_faillock to deny access
+        Default: yes
+        Conflicts: faillock
+        Priority: 0
+        Auth-Type: Primary
+        Auth:
+            [default=die]                   pam_faillock.so authfail
+        EOF
+            chmod 0644 /usr/share/pam-configs/"$conf_name"
+        fi
+
+        if [ ! -f /usr/share/pam-configs/"$conf_name"_notify ]; then
+            cat << EOF > /usr/share/pam-configs/"$conf_name"_notify
+        Name: Notify of failed login attempts and reset count upon success
+        Default: yes
+        Conflicts: faillock_notify
+        Priority: 1025
+        Auth-Type: Primary
+        Auth:
+            requisite                       pam_faillock.so preauth
+        Account-Type: Primary
+        Account:
+            required                        pam_faillock.so
+        EOF
+            chmod 0644 /usr/share/pam-configs/"$conf_name"_notify
+        fi
+
+        DEBIAN_FRONTEND=noninteractive pam-auth-update
+
+
+        fi
+
+        AUTH_FILES=("/etc/pam.d/common-auth")
+        SKIP_FAILLOCK_CHECK=true
+
+        FAILLOCK_CONF="/etc/security/faillock.conf"
+        if [ -f $FAILLOCK_CONF ] || [ "$SKIP_FAILLOCK_CHECK" = "true" ]; then
+            regex="^\s*silent"
+            line="silent"
+            if ! grep -q $regex $FAILLOCK_CONF; then
+                echo $line >> $FAILLOCK_CONF
+            fi
+
+        else
+            for pam_file in "${AUTH_FILES[@]}"
+            do
+                if ! grep -qE '^\s*auth.*pam_faillock\.so\s+(preauth|authfail).*silent' "$pam_file"; then
+                    sed -i --follow-symlinks '/^auth.*required.*pam_faillock\.so.*preauth.*/ s/$/ silent/' "$pam_file"
+                fi
+            done
+        fi
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+tags:
+  - client
+  - server

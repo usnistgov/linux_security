@@ -1,0 +1,91 @@
+id: os_ensure_gpgcheck_never_disabled
+title: Ensure gpgcheck Enabled for All dnf Package Repositories
+discussion: |
+  Verifying the authenticity of the software prior to installation validates
+  the integrity of the patch or upgrade received from a vendor. This ensures
+  the software has not been tampered with and that it has been provided by a
+  trusted vendor. Self-signed certificates are disallowed by this
+  requirement. Certificates used to verify the software must be from an
+  approved Certificate Authority (CA)."
+references:
+  disa:
+    cci:
+      - CCI-003992
+    srg:
+      - SRG-OS-000366-GPOS-00153
+  nist:
+    800-53r4:
+      - CM-5
+      - CM-6
+      - CM-11
+      - SA-12
+      - SC-12
+      - SI-7
+    cce:
+      '10':
+        - CCE-88176-3
+      '8':
+        - CCE-80792-5
+      '9':
+        - CCE-83464-8
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '10':
+      severity: high
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+
+        sed -i 's/gpgcheck\s*=.*/gpgcheck=1/g' /etc/yum.repos.d/*
+
+        ---
+    '8':
+      severity: high
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+
+        sed -i 's/gpgcheck\s*=.*/gpgcheck=1/g' /etc/yum.repos.d/*
+
+        ---
+    '9':
+      severity: high
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+
+        sed -i 's/gpgcheck\s*=.*/gpgcheck=1/g' /etc/yum.repos.d/*
+
+        ---
+tags:
+  - 800-53r4_high
+  - 800-53r4_low
+  - 800-53r4_moderate
+  - cis_lvl1
+  - cis_lvl2
+  - client
+  - server

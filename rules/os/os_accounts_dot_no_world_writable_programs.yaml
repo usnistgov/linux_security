@@ -1,0 +1,126 @@
+id: os_accounts_dot_no_world_writable_programs
+title: User Initialization Files Must Not Run World-Writable Programs
+discussion: |
+  If user start-up files execute world-writable programs, especially in
+  unprotected directories, they could be maliciously modified to destroy user
+  files or otherwise compromise the system at the user level. If the system is
+  compromised at the user level, it is easier to elevate privileges to eventually
+  compromise the system at the root and network level.
+references:
+  disa:
+    cci:
+      - CCI-000366
+    srg:
+      - SRG-OS-000480-GPOS-00227
+    disa_stig:
+      '10':
+        - RHEL-10-400500
+  nist:
+    cce:
+      '10':
+        - CCE-90449-0
+      '8':
+        - CCE-84039-7
+      '9':
+        - CCE-87451-1
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '10':
+      severity: medium
+      benchmarks:
+        - disa_stig
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        readarray -t world_writable_files < <(find / -xdev -type f -perm -0002 2> /dev/null)
+        readarray -t interactive_home_dirs < <(awk -F':' '{ if ($3 >= 1000 && $3 != 65534) print $6 }' /etc/passwd)
+
+        for world_writable in "${world_writable_files[@]}"; do
+            for homedir in "${interactive_home_dirs[@]}"; do
+                if grep -q -d skip "$world_writable" "$homedir"/.*; then
+                    chmod o-w $world_writable
+                    break
+                fi
+            done
+        done
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '8':
+      severity: medium
+      benchmarks:
+        - disa_stig
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        readarray -t world_writable_files < <(find / -xdev -type f -perm -0002 2> /dev/null)
+        readarray -t interactive_home_dirs < <(awk -F':' '{ if ($3 >= 1000 && $3 != 65534) print $6 }' /etc/passwd)
+
+        for world_writable in "${world_writable_files[@]}"; do
+            for homedir in "${interactive_home_dirs[@]}"; do
+                if grep -q -d skip "$world_writable" "$homedir"/.*; then
+                    chmod o-w $world_writable
+                    break
+                fi
+            done
+        done
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '9':
+      severity: medium
+      benchmarks:
+        - disa_stig
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q kernel-core; then
+
+        readarray -t world_writable_files < <(find / -xdev -type f -perm -0002 2> /dev/null)
+        readarray -t interactive_home_dirs < <(awk -F':' '{ if ($3 >= 1000 && $3 != 65534) print $6 }' /etc/passwd)
+
+        for world_writable in "${world_writable_files[@]}"; do
+            for homedir in "${interactive_home_dirs[@]}"; do
+                if grep -q -d skip "$world_writable" "$homedir"/.*; then
+                    chmod o-w $world_writable
+                    break
+                fi
+            done
+        done
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+tags:
+  - client
+  - server

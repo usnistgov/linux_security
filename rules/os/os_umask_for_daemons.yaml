@@ -1,0 +1,42 @@
+id: os_umask_for_daemons
+title: Set Daemon Umask
+discussion: |
+  The umask influences the permissions assigned to files created by a
+  process at run time. An unnecessarily permissive umask could result in files
+  being created with insecure permissions.
+references:
+  nist:
+    800-53r4:
+      - AC-6
+      - CM-6
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '8':
+      severity: unknown
+      benchmarks:
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+
+        var_umask_for_daemons='022'
+
+
+        grep -q ^umask /etc/init.d/functions && \
+          sed -i "s/umask.*/umask $var_umask_for_daemons/g" /etc/init.d/functions
+        if ! [ $? -eq 0 ]; then
+            echo "umask $var_umask_for_daemons" >> /etc/init.d/functions
+        fi
+
+        ---
+tags:
+  - 800-53r4_high
+  - 800-53r4_low
+  - 800-53r4_moderate

@@ -1,0 +1,109 @@
+id: os_sysctl_kernel_exec_shield
+title: Enable ExecShield via sysctl
+discussion: |
+  ExecShield uses the segmentation feature on all x86 systems to prevent
+  execution in memory higher than a certain address. It writes an address as
+  a limit in the code segment descriptor, to control where code can be
+  executed, on a per-process basis. When the kernel places a process's memory
+  regions such as the stack and heap higher than this address, the hardware
+  prevents execution in that address range. This is enabled by default on the
+  latest Red Hat and Fedora systems if supported by the hardware.
+references:
+  disa:
+    cci:
+      - CCI-002824
+    srg:
+      - SRG-OS-000433-GPOS-00192
+    disa_stig:
+      '10':
+        - RHEL-10-701190
+      '9':
+        - RHEL-09-213110
+  nist:
+    800-53r4:
+      - CM-6
+      - SC-39
+    cce:
+      '10':
+        - CCE-89079-8
+      '8':
+        - CCE-80914-5
+      '9':
+        - CCE-83970-4
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '10':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if ( ( rpm --quiet -q kernel-core && ( grep -sqE "^.*\.x86_64$" /proc/sys/kernel/osrelease || grep -sqE "^x86_64$" /proc/sys/kernel/arch; ) ) ); then
+
+        grubby --update-kernel=ALL --remove-args=noexec
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '8':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if ( ( rpm --quiet -q kernel-core && ( grep -sqE "^.*\.x86_64$" /proc/sys/kernel/osrelease || grep -sqE "^x86_64$" /proc/sys/kernel/arch; ) ) ); then
+
+        grubby --update-kernel=ALL --remove-args=noexec --env=/boot/grub2/grubenv
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '9':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if ( ( rpm --quiet -q kernel-core && ( grep -sqE "^.*\.x86_64$" /proc/sys/kernel/osrelease || grep -sqE "^x86_64$" /proc/sys/kernel/arch; ) ) ); then
+
+        grubby --update-kernel=ALL --remove-args=noexec
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+tags:
+  - 800-53r4_high
+  - 800-53r4_low
+  - 800-53r4_moderate
+  - client
+  - server

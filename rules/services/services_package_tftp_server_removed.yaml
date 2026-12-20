@@ -1,0 +1,201 @@
+id: services_package_tftp_server_removed
+title: Uninstall tftp-server Package
+discussion: |
+  Removing the tftp-server package decreases the risk of the accidental
+  (or intentional) activation of tftp services.
+
+
+  If TFTP is required for operational support (such as transmission of router
+  configurations), its use must be documented with the Information Systems
+  Security Manager (ISSM), restricted to only authorized personnel, and have
+  access control rules established.
+references:
+  disa:
+    cci:
+      - CCI-000366
+    srg:
+      - SRG-OS-000480-GPOS-00227
+    disa_stig:
+      '8':
+        - RHEL-08-040190
+      '9':
+        - RHEL-09-215060
+  nist:
+    800-53r4:
+      - CM-6
+      - CM-7
+    cce:
+      '10':
+        - CCE-89287-7
+      '8':
+        - CCE-82436-7
+      '9':
+        - CCE-84154-4
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '10':
+      severity: high
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+
+        # CAUTION: This remediation script will remove tftp-server
+        # from the system, and may remove any packages
+        # that depend on tftp-server. Execute this
+        # remediation AFTER testing on a non-production
+        # system!
+
+
+        if rpm -q --quiet "tftp-server" ; then
+        dnf remove -y --noautoremove "tftp-server"
+        fi
+
+        ---
+    '8':
+      severity: high
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+
+        # CAUTION: This remediation script will remove tftp-server
+        # from the system, and may remove any packages
+        # that depend on tftp-server. Execute this
+        # remediation AFTER testing on a non-production
+        # system!
+
+
+        if rpm -q --quiet "tftp-server" ; then
+        yum remove -y "tftp-server"
+        fi
+
+        ---
+    '9':
+      severity: high
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+
+        # CAUTION: This remediation script will remove tftp-server
+        # from the system, and may remove any packages
+        # that depend on tftp-server. Execute this
+        # remediation AFTER testing on a non-production
+        # system!
+
+
+        if rpm -q --quiet "tftp-server" ; then
+        dnf remove -y --noautoremove "tftp-server"
+        fi
+
+        ---
+  ubuntu:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '2204':
+      severity: high
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+
+        # CAUTION: This remediation script will remove tftpd-hpa
+        # from the system, and may remove any packages
+        # that depend on tftpd-hpa. Execute this
+        # remediation AFTER testing on a non-production
+        # system!
+
+
+        # check wether the package is virtual: if not, remove it.
+        # if the package is virtual, iterate on providers
+        #  if a provider is installed, remove it
+        is_virtual=`apt-cache showpkg "tftpd-hpa" | grep -Pzc 'Versions: \n\n'`
+        if [ $is_virtual = 1 ]; then
+            rprovides_line=`apt-cache showpkg "tftpd-hpa" | grep -n 'Reverse Provides:' | cut -f1 -d:`
+            pkglist=`apt-cache showpkg "tftpd-hpa" | tail -n +$(($rprovides_line + 1)) | cut -f1 -d' '`
+            for package in $pkglist; do
+                not_installed=`apt-cache policy $package | grep -c 'Installed: (none)'`
+           if [ $not_installed = 0 ]; then
+               DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=60 remove -y $package
+           fi
+            done
+        else
+            DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=60 remove -y "tftpd-hpa"
+        fi
+
+        ---
+    '2404':
+      severity: high
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+
+        # CAUTION: This remediation script will remove tftpd-hpa
+        # from the system, and may remove any packages
+        # that depend on tftpd-hpa. Execute this
+        # remediation AFTER testing on a non-production
+        # system!
+
+
+        # check wether the package is virtual: if not, remove it.
+        # if the package is virtual, iterate on providers
+        #  if a provider is installed, remove it
+        is_virtual=`apt-cache showpkg "tftpd-hpa" | grep -Pzc 'Versions: \n\n'`
+        if [ $is_virtual = 1 ]; then
+            rprovides_line=`apt-cache showpkg "tftpd-hpa" | grep -n 'Reverse Provides:' | cut -f1 -d:`
+            pkglist=`apt-cache showpkg "tftpd-hpa" | tail -n +$(($rprovides_line + 1)) | cut -f1 -d' '`
+            for package in $pkglist; do
+                not_installed=`apt-cache policy $package | grep -c 'Installed: (none)'`
+           if [ $not_installed = 0 ]; then
+               DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=60 remove -y $package
+           fi
+            done
+        else
+            DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=60 remove -y "tftpd-hpa"
+        fi
+
+        ---
+tags:
+  - 800-53r4_high
+  - 800-53r4_low
+  - 800-53r4_moderate
+  - cis_lvl1
+  - cis_lvl2
+  - client
+  - server

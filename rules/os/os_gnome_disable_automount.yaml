@@ -1,0 +1,522 @@
+id: os_gnome_disable_automount
+title: Disable GNOME3 Automounting
+discussion: |
+  Disabling automatic mounting in GNOME3 can prevent
+  the introduction of malware via removable media.
+  It will, however, also prevent desktop users from legitimate use
+  of removable media.
+references:
+  disa:
+    cci:
+      - CCI-000366
+      - CCI-000778
+      - CCI-001958
+    srg:
+      - SRG-OS-000114-GPOS-00059
+      - SRG-OS-000378-GPOS-00163
+      - SRG-OS-000480-GPOS-00227
+  nist:
+    800-53r4:
+      - CM-6
+      - CM-7
+    cce:
+      '10':
+        - CCE-89756-1
+      '8':
+        - CCE-89904-7
+      '9':
+        - CCE-87734-0
+os_specifics:
+  rhel:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '10':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q gdm; then
+
+        # apply fix for enable_dconf_user_profile, OVAL checks it
+
+        # Check for setting in any of the DConf db directories
+        # If files contain ibus or distro, ignore them.
+        # The assignment assumes that individual filenames don't contain :
+        readarray -t SETTINGSFILES < <(grep -r "\\[org/gnome/desktop/media-handling\\]" "/etc/dconf/db/" \
+                                        | grep -v 'distro\|ibus\|local.d' | cut -d":" -f1)
+        DCONFFILE="/etc/dconf/db/local.d/00-security-settings"
+        DBDIR="/etc/dconf/db/local.d"
+
+        mkdir -p "${DBDIR}"
+        chmod 0755 "${DBDIR}"
+
+        # Comment out the configurations in databases different from the target one
+        if [ "${#SETTINGSFILES[@]}" -ne 0 ]
+        then
+            if grep -q "^\\s*automount\\s*=" "${SETTINGSFILES[@]}"
+            then
+
+                sed -Ei "s/(^\s*)automount(\s*=)/#\1automount\2/g" "${SETTINGSFILES[@]}"
+            fi
+        fi
+
+        [ ! -z "${DCONFFILE}" ] && echo "" >> "${DCONFFILE}"
+        if ! grep -q "\\[org/gnome/desktop/media-handling\\]" "${DCONFFILE}"
+        then
+            printf '%s\n' "[org/gnome/desktop/media-handling]" >> ${DCONFFILE}
+        fi
+
+        escaped_value="$(sed -e 's/\\/\\\\/g' <<< "false")"
+        if grep -q "^\\s*automount\\s*=" "${DCONFFILE}"
+        then
+                sed -i "s/\\s*automount\\s*=\\s*.*/automount=${escaped_value}/g" "${DCONFFILE}"
+            else
+                sed -i "\\|\\[org/gnome/desktop/media-handling\\]|a\\automount=${escaped_value}" "${DCONFFILE}"
+        fi
+        dconf update
+        # Check for setting in any of the DConf db directories
+        LOCKFILES=$(grep -r "^/org/gnome/desktop/media-handling/automount$" "/etc/dconf/db/" \
+                    | grep -v 'distro\|ibus\|local.d' | grep ":" | cut -d":" -f1)
+        LOCKSFOLDER="/etc/dconf/db/local.d/locks"
+
+        mkdir -p "${LOCKSFOLDER}"
+        chmod 0755 "${LOCKSFOLDER}"
+
+        # Comment out the configurations in databases different from the target one
+        if [[ ! -z "${LOCKFILES}" ]]
+        then
+            sed -i -E "s|^/org/gnome/desktop/media-handling/automount$|#&|" "${LOCKFILES[@]}"
+        fi
+
+        if ! grep -qr "^/org/gnome/desktop/media-handling/automount$" /etc/dconf/db/local.d/
+        then
+            echo "/org/gnome/desktop/media-handling/automount" >> "/etc/dconf/db/local.d/locks/00-security-settings-lock"
+        fi
+        dconf update
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '8':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q gdm; then
+
+        # apply fix for enable_dconf_user_profile, OVAL checks it
+
+        # Check for setting in any of the DConf db directories
+        # If files contain ibus or distro, ignore them.
+        # The assignment assumes that individual filenames don't contain :
+        readarray -t SETTINGSFILES < <(grep -r "\\[org/gnome/desktop/media-handling\\]" "/etc/dconf/db/" \
+                                        | grep -v 'distro\|ibus\|local.d' | cut -d":" -f1)
+        DCONFFILE="/etc/dconf/db/local.d/00-security-settings"
+        DBDIR="/etc/dconf/db/local.d"
+
+        mkdir -p "${DBDIR}"
+        chmod 0755 "${DBDIR}"
+
+        # Comment out the configurations in databases different from the target one
+        if [ "${#SETTINGSFILES[@]}" -ne 0 ]
+        then
+            if grep -q "^\\s*automount\\s*=" "${SETTINGSFILES[@]}"
+            then
+
+                sed -Ei "s/(^\s*)automount(\s*=)/#\1automount\2/g" "${SETTINGSFILES[@]}"
+            fi
+        fi
+
+        [ ! -z "${DCONFFILE}" ] && echo "" >> "${DCONFFILE}"
+        if ! grep -q "\\[org/gnome/desktop/media-handling\\]" "${DCONFFILE}"
+        then
+            printf '%s\n' "[org/gnome/desktop/media-handling]" >> ${DCONFFILE}
+        fi
+
+        escaped_value="$(sed -e 's/\\/\\\\/g' <<< "false")"
+        if grep -q "^\\s*automount\\s*=" "${DCONFFILE}"
+        then
+                sed -i "s/\\s*automount\\s*=\\s*.*/automount=${escaped_value}/g" "${DCONFFILE}"
+            else
+                sed -i "\\|\\[org/gnome/desktop/media-handling\\]|a\\automount=${escaped_value}" "${DCONFFILE}"
+        fi
+        dconf update
+        # Check for setting in any of the DConf db directories
+        LOCKFILES=$(grep -r "^/org/gnome/desktop/media-handling/automount$" "/etc/dconf/db/" \
+                    | grep -v 'distro\|ibus\|local.d' | grep ":" | cut -d":" -f1)
+        LOCKSFOLDER="/etc/dconf/db/local.d/locks"
+
+        mkdir -p "${LOCKSFOLDER}"
+        chmod 0755 "${LOCKSFOLDER}"
+
+        # Comment out the configurations in databases different from the target one
+        if [[ ! -z "${LOCKFILES}" ]]
+        then
+            sed -i -E "s|^/org/gnome/desktop/media-handling/automount$|#&|" "${LOCKFILES[@]}"
+        fi
+
+        if ! grep -qr "^/org/gnome/desktop/media-handling/automount$" /etc/dconf/db/local.d/
+        then
+            echo "/org/gnome/desktop/media-handling/automount" >> "/etc/dconf/db/local.d/locks/00-security-settings-lock"
+        fi
+        dconf update
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '9':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if rpm --quiet -q gdm; then
+
+        # apply fix for enable_dconf_user_profile, OVAL checks it
+
+        # Check for setting in any of the DConf db directories
+        # If files contain ibus or distro, ignore them.
+        # The assignment assumes that individual filenames don't contain :
+        readarray -t SETTINGSFILES < <(grep -r "\\[org/gnome/desktop/media-handling\\]" "/etc/dconf/db/" \
+                                        | grep -v 'distro\|ibus\|local.d' | cut -d":" -f1)
+        DCONFFILE="/etc/dconf/db/local.d/00-security-settings"
+        DBDIR="/etc/dconf/db/local.d"
+
+        mkdir -p "${DBDIR}"
+        chmod 0755 "${DBDIR}"
+
+        # Comment out the configurations in databases different from the target one
+        if [ "${#SETTINGSFILES[@]}" -ne 0 ]
+        then
+            if grep -q "^\\s*automount\\s*=" "${SETTINGSFILES[@]}"
+            then
+
+                sed -Ei "s/(^\s*)automount(\s*=)/#\1automount\2/g" "${SETTINGSFILES[@]}"
+            fi
+        fi
+
+        [ ! -z "${DCONFFILE}" ] && echo "" >> "${DCONFFILE}"
+        if ! grep -q "\\[org/gnome/desktop/media-handling\\]" "${DCONFFILE}"
+        then
+            printf '%s\n' "[org/gnome/desktop/media-handling]" >> ${DCONFFILE}
+        fi
+
+        escaped_value="$(sed -e 's/\\/\\\\/g' <<< "false")"
+        if grep -q "^\\s*automount\\s*=" "${DCONFFILE}"
+        then
+                sed -i "s/\\s*automount\\s*=\\s*.*/automount=${escaped_value}/g" "${DCONFFILE}"
+            else
+                sed -i "\\|\\[org/gnome/desktop/media-handling\\]|a\\automount=${escaped_value}" "${DCONFFILE}"
+        fi
+        dconf update
+        # Check for setting in any of the DConf db directories
+        LOCKFILES=$(grep -r "^/org/gnome/desktop/media-handling/automount$" "/etc/dconf/db/" \
+                    | grep -v 'distro\|ibus\|local.d' | grep ":" | cut -d":" -f1)
+        LOCKSFOLDER="/etc/dconf/db/local.d/locks"
+
+        mkdir -p "${LOCKSFOLDER}"
+        chmod 0755 "${LOCKSFOLDER}"
+
+        # Comment out the configurations in databases different from the target one
+        if [[ ! -z "${LOCKFILES}" ]]
+        then
+            sed -i -E "s|^/org/gnome/desktop/media-handling/automount$|#&|" "${LOCKFILES[@]}"
+        fi
+
+        if ! grep -qr "^/org/gnome/desktop/media-handling/automount$" /etc/dconf/db/local.d/
+        then
+            echo "/org/gnome/desktop/media-handling/automount" >> "/etc/dconf/db/local.d/locks/00-security-settings-lock"
+        fi
+        dconf update
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+  ubuntu:
+    check: $OS_VALUE
+    result: $OS_VALUE
+    fix: $OS_VALUE
+    '2204':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if dpkg-query --show --showformat='${db:Status-Status}' 'gdm3' 2>/dev/null | grep -q '^installed$'; then
+
+        mkdir -p /etc/dconf/profile
+        chmod 0755 /etc/dconf/profile
+        dconf_profile_path=/etc/dconf/profile/user
+
+        [[ -s "${dconf_profile_path}" ]] || echo > "${dconf_profile_path}"
+        chmod 0644 "${dconf_profile_path}"
+
+        if ! grep -Pzq "(?s)^\s*user-db:user.*\n\s*system-db:local" "${dconf_profile_path}"; then
+            sed -i --follow-symlinks "1s/^/user-db:user\nsystem-db:local\n/" "${dconf_profile_path}"
+        fi
+
+        # Make sure the corresponding directories exist
+        mkdir -p /etc/dconf/db/local.d
+        chmod 0755 /etc/dconf/db/local.d
+
+        # Make sure permissions allow regular users to read dconf settings.
+        # Also define the umask to avoid `dconf update` changing permissions.
+        chmod -R u=rwX,go=rX /etc/dconf/profile
+        (umask 0022 && dconf update)
+        mkdir -p /etc/dconf/profile
+        chmod 0755 /etc/dconf/profile
+        dconf_profile_path=/etc/dconf/profile/gdm
+
+        [[ -s "${dconf_profile_path}" ]] || echo > "${dconf_profile_path}"
+        chmod 0644 "${dconf_profile_path}"
+
+        if ! grep -Pzq "(?s)^\s*user-db:user.*\n\s*system-db:gdm" "${dconf_profile_path}"; then
+            sed -i --follow-symlinks "1s/^/user-db:user\nsystem-db:gdm\n/" "${dconf_profile_path}"
+        fi
+
+        # Make sure the corresponding directories exist
+        mkdir -p /etc/dconf/db/gdm.d
+        chmod 0755 /etc/dconf/db/gdm.d
+
+        # Make sure permissions allow regular users to read dconf settings.
+        # Also define the umask to avoid `dconf update` changing permissions.
+        chmod -R u=rwX,go=rX /etc/dconf/profile
+        (umask 0022 && dconf update)
+
+
+        # apply fix for enable_dconf_user_profile, OVAL checks it
+
+        # Check for setting in any of the DConf db directories
+        # If files contain ibus or distro, ignore them.
+        # The assignment assumes that individual filenames don't contain :
+        readarray -t SETTINGSFILES < <(grep -r "\\[org/gnome/desktop/media-handling\\]" "/etc/dconf/db/" \
+                                        | grep -v 'distro\|ibus\|local.d' | cut -d":" -f1)
+        DCONFFILE="/etc/dconf/db/local.d/00-security-settings"
+        DBDIR="/etc/dconf/db/local.d"
+
+        mkdir -p "${DBDIR}"
+        chmod 0755 "${DBDIR}"
+
+        # Comment out the configurations in databases different from the target one
+        if [ "${#SETTINGSFILES[@]}" -ne 0 ]
+        then
+            if grep -q "^\\s*automount\\s*=" "${SETTINGSFILES[@]}"
+            then
+
+                sed -Ei "s/(^\s*)automount(\s*=)/#\1automount\2/g" "${SETTINGSFILES[@]}"
+            fi
+        fi
+
+        [ ! -z "${DCONFFILE}" ] && echo "" >> "${DCONFFILE}"
+        if ! grep -q "\\[org/gnome/desktop/media-handling\\]" "${DCONFFILE}"
+        then
+            printf '%s\n' "[org/gnome/desktop/media-handling]" >> ${DCONFFILE}
+        fi
+
+        escaped_value="$(sed -e 's/\\/\\\\/g' <<< "false")"
+        if grep -q "^\\s*automount\\s*=" "${DCONFFILE}"
+        then
+                sed -i "s/\\s*automount\\s*=\\s*.*/automount=${escaped_value}/g" "${DCONFFILE}"
+            else
+                sed -i "\\|\\[org/gnome/desktop/media-handling\\]|a\\automount=${escaped_value}" "${DCONFFILE}"
+        fi
+        # Make sure permissions allow regular users to read dconf settings.
+        # Also define the umask to avoid `dconf update` changing permissions.
+        chmod -R u=rwX,go=rX /etc/dconf/db
+        (umask 0022 && dconf update)
+        # Check for setting in any of the DConf db directories
+        LOCKFILES=$(grep -r "^/org/gnome/desktop/media-handling/automount$" "/etc/dconf/db/" \
+                    | grep -v 'distro\|ibus\|local.d' | grep ":" | cut -d":" -f1)
+        LOCKSFOLDER="/etc/dconf/db/local.d/locks"
+
+        mkdir -p "${LOCKSFOLDER}"
+        chmod 0755 "${LOCKSFOLDER}"
+
+        # Comment out the configurations in databases different from the target one
+        if [[ ! -z "${LOCKFILES}" ]]
+        then
+            sed -i -E "s|^/org/gnome/desktop/media-handling/automount$|#&|" "${LOCKFILES[@]}"
+        fi
+
+        if ! grep -qr "^/org/gnome/desktop/media-handling/automount$" /etc/dconf/db/local.d/
+        then
+            echo "/org/gnome/desktop/media-handling/automount" >> "/etc/dconf/db/local.d/locks/00-security-settings-lock"
+        fi
+        # Make sure permissions allow regular users to read dconf settings.
+        # Also define the umask to avoid `dconf update` changing permissions.
+        chmod -R u=rwX,go=rX /etc/dconf/db
+        (umask 0022 && dconf update)
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+    '2404':
+      severity: medium
+      benchmarks:
+        - disa_stig
+        - nist_800-53r4
+      enforcement_info:
+        - N/A
+      result:
+        integer: 0
+      fix: |
+        [source,bash]
+        ---
+        # Remediation is applicable only in certain platforms
+        if dpkg-query --show --showformat='${db:Status-Status}' 'gdm3' 2>/dev/null | grep -q '^installed$'; then
+
+        mkdir -p /etc/dconf/profile
+        chmod 0755 /etc/dconf/profile
+        dconf_profile_path=/etc/dconf/profile/user
+
+        [[ -s "${dconf_profile_path}" ]] || echo > "${dconf_profile_path}"
+        chmod 0644 "${dconf_profile_path}"
+
+        if ! grep -Pzq "(?s)^\s*user-db:user.*\n\s*system-db:local" "${dconf_profile_path}"; then
+            sed -i --follow-symlinks "1s/^/user-db:user\nsystem-db:local\n/" "${dconf_profile_path}"
+        fi
+
+        # Make sure the corresponding directories exist
+        mkdir -p /etc/dconf/db/local.d
+        chmod 0755 /etc/dconf/db/local.d
+
+        # Make sure permissions allow regular users to read dconf settings.
+        # Also define the umask to avoid `dconf update` changing permissions.
+        chmod -R u=rwX,go=rX /etc/dconf/profile
+        (umask 0022 && dconf update)
+        mkdir -p /etc/dconf/profile
+        chmod 0755 /etc/dconf/profile
+        dconf_profile_path=/etc/dconf/profile/gdm
+
+        [[ -s "${dconf_profile_path}" ]] || echo > "${dconf_profile_path}"
+        chmod 0644 "${dconf_profile_path}"
+
+        if ! grep -Pzq "(?s)^\s*user-db:user.*\n\s*system-db:gdm" "${dconf_profile_path}"; then
+            sed -i --follow-symlinks "1s/^/user-db:user\nsystem-db:gdm\n/" "${dconf_profile_path}"
+        fi
+
+        # Make sure the corresponding directories exist
+        mkdir -p /etc/dconf/db/gdm.d
+        chmod 0755 /etc/dconf/db/gdm.d
+
+        # Make sure permissions allow regular users to read dconf settings.
+        # Also define the umask to avoid `dconf update` changing permissions.
+        chmod -R u=rwX,go=rX /etc/dconf/profile
+        (umask 0022 && dconf update)
+
+
+        # apply fix for enable_dconf_user_profile, OVAL checks it
+
+        # Check for setting in any of the DConf db directories
+        # If files contain ibus or distro, ignore them.
+        # The assignment assumes that individual filenames don't contain :
+        readarray -t SETTINGSFILES < <(grep -r "\\[org/gnome/desktop/media-handling\\]" "/etc/dconf/db/" \
+                                        | grep -v 'distro\|ibus\|local.d' | cut -d":" -f1)
+        DCONFFILE="/etc/dconf/db/local.d/00-security-settings"
+        DBDIR="/etc/dconf/db/local.d"
+
+        mkdir -p "${DBDIR}"
+        chmod 0755 "${DBDIR}"
+
+        # Comment out the configurations in databases different from the target one
+        if [ "${#SETTINGSFILES[@]}" -ne 0 ]
+        then
+            if grep -q "^\\s*automount\\s*=" "${SETTINGSFILES[@]}"
+            then
+
+                sed -Ei "s/(^\s*)automount(\s*=)/#\1automount\2/g" "${SETTINGSFILES[@]}"
+            fi
+        fi
+
+        [ ! -z "${DCONFFILE}" ] && echo "" >> "${DCONFFILE}"
+        if ! grep -q "\\[org/gnome/desktop/media-handling\\]" "${DCONFFILE}"
+        then
+            printf '%s\n' "[org/gnome/desktop/media-handling]" >> ${DCONFFILE}
+        fi
+
+        escaped_value="$(sed -e 's/\\/\\\\/g' <<< "false")"
+        if grep -q "^\\s*automount\\s*=" "${DCONFFILE}"
+        then
+                sed -i "s/\\s*automount\\s*=\\s*.*/automount=${escaped_value}/g" "${DCONFFILE}"
+            else
+                sed -i "\\|\\[org/gnome/desktop/media-handling\\]|a\\automount=${escaped_value}" "${DCONFFILE}"
+        fi
+        # Make sure permissions allow regular users to read dconf settings.
+        # Also define the umask to avoid `dconf update` changing permissions.
+        chmod -R u=rwX,go=rX /etc/dconf/db
+        (umask 0022 && dconf update)
+        # Check for setting in any of the DConf db directories
+        LOCKFILES=$(grep -r "^/org/gnome/desktop/media-handling/automount$" "/etc/dconf/db/" \
+                    | grep -v 'distro\|ibus\|local.d' | grep ":" | cut -d":" -f1)
+        LOCKSFOLDER="/etc/dconf/db/local.d/locks"
+
+        mkdir -p "${LOCKSFOLDER}"
+        chmod 0755 "${LOCKSFOLDER}"
+
+        # Comment out the configurations in databases different from the target one
+        if [[ ! -z "${LOCKFILES}" ]]
+        then
+            sed -i -E "s|^/org/gnome/desktop/media-handling/automount$|#&|" "${LOCKFILES[@]}"
+        fi
+
+        if ! grep -qr "^/org/gnome/desktop/media-handling/automount$" /etc/dconf/db/local.d/
+        then
+            echo "/org/gnome/desktop/media-handling/automount" >> "/etc/dconf/db/local.d/locks/00-security-settings-lock"
+        fi
+        # Make sure permissions allow regular users to read dconf settings.
+        # Also define the umask to avoid `dconf update` changing permissions.
+        chmod -R u=rwX,go=rX /etc/dconf/db
+        (umask 0022 && dconf update)
+
+        else
+            >&2 echo 'Remediation is not applicable, nothing was done'
+        fi
+
+        ---
+tags:
+  - 800-53r4_high
+  - 800-53r4_low
+  - 800-53r4_moderate
+  - cis_lvl1
+  - cis_lvl2
+  - client
+  - server
