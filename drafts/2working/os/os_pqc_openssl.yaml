@@ -1,0 +1,43 @@
+id: os_pqc_openssl
+title: OpenSSL must be configured to support PQC Algorithms
+discussion: |
+  The system's OpenSSL must support ML-KEM (FIPS 203), ML-DSA (FIPS 204), and SLH-DSA (FIPS 205) algorithms to ensure quantum readiness.
+
+  If the system does not support these PQC algorithms, the system may not be classified as quantum resistant.
+references:
+  nist:
+    cce:
+      ubuntu_22:
+      - CCE-XXXXX-X
+      ubuntu_24:
+      - CCE-XXXXX-X
+      ubuntu_26:
+      - CCE-XXXXX-X
+    800-53r5:
+    - SC-13
+platforms:
+  ubuntu:
+    enforcement_info:
+      check:
+        shell: |
+          if [[ "$(openssl version | sed -En 's/^OpenSSL ([0-9]+).*/\1/p')" > 2 ]]; then
+            if openssl list -kem-algorithms | grep -q "ML-KEM"; then
+              if openssl list -signature-algorithms | grep -q "SLH-DSA" && openssl list -signature-algorithms | grep -q "ML-DSA"; then
+                echo "passed"
+              fi
+            fi
+          else
+            echo "failed"
+          fi
+        result:
+          string: passed
+      fix:
+        additional_info: Update OpenSSL to 3.5 or later. Note that many distributions pin the OpenSSL version, so this will likely require performing a major release upgrade.
+    '22.04':
+      benchmarks:
+    '24.04':
+      benchmarks:
+    '26.04':
+      benchmarks:
+tags:
+- 800-53r5_low
